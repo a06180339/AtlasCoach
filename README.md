@@ -22,6 +22,6 @@
 
 ## 致谢与授权
 
-训练工作流参考 [CP Coach](https://github.com/rjamshidbek01-uz/cp-coach)，统计和补题设计参考 [TLE](https://github.com/cheran-senthil/TLE)。未打包上述项目的源码、数据库或安装包。
+训练工作流参考 [CP Coach](https://github.com/rjamshidbek01-uz/cp-coach)，统计和补题设计参考 [TLE](https://github.com/cheran-senthil/TLE)，工具设计参考 [7fa4 Chat](https://github.com/for-fo-f-zsq/7fa4-chat)，未打包上述项目的源码、数据库或安装包。
 
 Atlas Coach 自有代码采用 [GPL-3.0-only](LICENSE)。第三方依赖与资源遵循各自的授权，详见 [第三方说明](THIRD_PARTY.md)。
