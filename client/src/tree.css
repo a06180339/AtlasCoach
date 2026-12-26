@@ -1,0 +1,200 @@
+.treePage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px clamp(18px, 2.4vw, 48px);
+}
+.treeGrid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(248px, 26%, 390px);
+  gap: 24px;
+}
+.treeCanvas,
+.treeInfo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.treeCanvas {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+.treeInfo {
+  padding: 10px 0;
+}
+.treeInfo h2 {
+  font-size: 19px;
+}
+.treeInfo .row {
+  margin: 12px 0;
+  gap: 5px;
+}
+.treeInfo .row button {
+  font-size: 13px;
+  padding: 6px 9px;
+}
+.treeTools,
+.trail,
+.nodeSearch {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.treeTools {
+  border-bottom: 1px solid var(--line);
+  padding: 11px;
+}
+.treeTools button {
+  padding: 8px;
+}
+.nodeSearch {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.nodeSearch > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--dim);
+}
+.nodeSearch input {
+  width: 100%;
+  padding-left: 34px;
+}
+.nodeSearch > div {
+  position: absolute;
+  top: 44px;
+  width: 100%;
+  max-height: 42vh;
+  overflow: auto;
+  background: var(--card);
+  box-shadow: 0 12px 34px #0004;
+  border: 1px solid var(--line);
+  padding: 5px;
+  border-radius: 10px;
+  z-index: 5;
+}
+.nodeSearch button {
+  width: 100%;
+  justify-content: space-between;
+}
+.trail {
+  padding: 7px;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.trail button {
+  flex: none;
+  padding: 5px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.trail button:last-child {
+  color: var(--accent);
+}
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  cursor: grab;
+  overflow: auto;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1.15px) center/21px 21px,
+    var(--bg);
+  user-select: none;
+  touch-action: none;
+}
+.board:active {
+  cursor: grabbing;
+}
+.board > div {
+  flex: none;
+}
+.branches {
+  position: relative;
+  transform-origin: top left;
+  width: 540px;
+}
+.branches button {
+  position: absolute;
+  white-space: nowrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.branches .trunk {
+  left: 16px;
+  width: 178px;
+  height: 48px;
+  color: white;
+  background: var(--action);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: normal;
+  line-height: 1.25;
+}
+.branches .branch {
+  left: 294px;
+  width: 221px;
+  height: 38px;
+  justify-content: flex-start;
+}
+.branch span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.branch small {
+  margin-left: auto;
+}
+.branch:before {
+  content: '';
+  background: var(--dot);
+  height: 9px;
+  width: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.branch:hover {
+  border-color: var(--dot);
+  background: var(--raised);
+}
+.related {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  padding-right: 6px;
+}
+.related .line > svg:last-child {
+  color: var(--good);
+}
+@media (max-width: 980px) {
+  .treeGrid {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 13px;
+  }
+  .treePage {
+    padding: 14px;
+  }
+  .treeTools button {
+    padding: 5px;
+  }
+  .treeInfo .row button {
+    padding: 5px;
+  }
+  .treeTools small {
+    display: none;
+  }
+}
+.treePage .heading .primary {
+  color: white;
+  padding: 9px 14px;
+}
+.branch:focus-visible {
+  outline-color: var(--dot);
+}

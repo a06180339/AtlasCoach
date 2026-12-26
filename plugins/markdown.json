@@ -1,0 +1,14 @@
+{
+  "id": "markdown",
+  "name": {"zh": "Markdown 编辑器", "en": "Markdown editor"},
+  "description": {"zh": "编辑及预览 Markdown、公式和表格，导出 HTML 或 PNG。", "en": "Write and preview Markdown, formulas and tables, then export HTML or PNG."},
+  "category": "writing",
+  "version": "1.0.0",
+  "author": "Atlas Coach",
+  "permissions": ["files:export"],
+  "dependencies": {},
+  "entry": "builtin:markdown",
+  "apiVersion": 1,
+  "tools": ["markdown"],
+  "changelog": "初始版本。 Initial release."
+}

@@ -1,0 +1,290 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(370px, 100%), 1fr));
+  gap: 16px;
+}
+.metrics > section {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+.ojReport .meter {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: minmax(108px, 1fr) 2fr auto;
+  margin: 10px 0;
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+}
+.ojReport .meter.group {
+  padding: 9px 12px;
+  border-color: transparent;
+  background: transparent;
+}
+.ojReport .meter.group:hover {
+  background: var(--raised);
+}
+.ojReport progress {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+}
+.ojReport progress::-webkit-progress-bar {
+  background: var(--raised);
+  border-radius: 6px;
+}
+.ojReport progress::-webkit-progress-value {
+  background: #7195ef;
+  border-radius: 6px;
+}
+.quality {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.quality strong {
+  font-size: 36px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.metrics summary {
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.metrics details {
+  font-size: 13px;
+  color: var(--dim);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.days > div > div {
+  height: 100px;
+  border-bottom: 1px solid var(--line);
+  margin: 7px 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 3px;
+}
+.days i {
+  background: #7399fa;
+  width: 23%;
+  border-radius: 4px 4px 0 0;
+}
+.days i + i {
+  background: #44b5aa;
+}
+.bands h4 {
+  margin: 18px 0 4px;
+}
+.ojReport .bands .meter {
+  grid-template-columns: minmax(110px, 1fr) 3fr minmax(94px, auto);
+}
+.ojReport .bands small {
+  text-align: right;
+}
+
+.statsHeading {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.streaks {
+  justify-content: flex-end;
+  column-gap: 18px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.streaks b {
+  font-size: 17px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.heatScroll,
+.insightsTableScroll {
+  overflow-x: auto;
+}
+.heatScroll {
+  margin: 12px 0 4px;
+  padding: 3px;
+}
+.heatGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(9px, 1fr));
+  gap: 3px;
+  min-width: calc(var(--weeks) * 12px);
+}
+.heatMonth {
+  grid-row: 1;
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+.ojReport .heatCell {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 0;
+  background: var(--raised);
+}
+.ojReport .heatCell[data-level='1'] {
+  background: color-mix(in srgb, var(--raised), #37ad87 34%);
+}
+.ojReport .heatCell[data-level='2'] {
+  background: color-mix(in srgb, var(--raised), #37ad87 60%);
+}
+.ojReport .heatCell[data-level='3'] {
+  background: #318e74;
+}
+.ojReport .heatCell[data-level='4'] {
+  background: #2dad86;
+}
+.ojReport button.heatCell:hover,
+.ojReport button.heatCell:focus-visible {
+  border-color: var(--text);
+  outline: 1px solid var(--text);
+}
+.heatLegend {
+  gap: 4px;
+}
+.heatLegend .heatCell {
+  width: 12px;
+}
+.heatFooter {
+  margin: 5px 0 8px;
+  min-height: 20px;
+}
+
+.ratingPlot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0 2px;
+  touch-action: pan-y;
+}
+.ratingTick line {
+  stroke: var(--line);
+}
+.ratingTick text {
+  font:
+    12px 'Segoe UI',
+    sans-serif;
+  fill: var(--dim);
+}
+.ratingCurve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ratingCursor {
+  stroke: var(--dim);
+  stroke-dasharray: 4 4;
+  opacity: 0.65;
+}
+.ratingDot {
+  fill: var(--accent);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.ratingDetail {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  min-height: 54px;
+}
+.ratingDetail strong {
+  overflow-wrap: anywhere;
+}
+.ratingRanges button,
+.ratingDetail button {
+  min-height: 30px;
+}
+.ratingDetail small {
+  font-variant-numeric: tabular-nums;
+}
+
+.weeklyComparison th,
+.weeklyComparison td {
+  white-space: nowrap;
+}
+.weeklyComparison td {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.weeklyComparison td[data-change='1'] {
+  color: var(--good);
+}
+.weeklyComparison td[data-change='-1'] {
+  color: var(--warn);
+}
+.practiceTopic {
+  border-top: 1px solid var(--line);
+  margin: 10px 0 0;
+  padding-top: 10px;
+}
+.practiceTopic summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.practiceTopic summary::before {
+  content: '›';
+  font-size: 20px;
+  line-height: 1;
+  color: var(--dim);
+}
+.practiceTopic[open] summary::before {
+  transform: rotate(90deg);
+}
+.practiceTopic summary > span {
+  flex: 1;
+}
+.practiceTopic summary strong,
+.practiceProblem strong {
+  font-weight: 550;
+  color: var(--text);
+}
+.practiceTopic summary > b {
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--warn);
+}
+.practiceTopic > button {
+  margin-top: 5px;
+}
+.practiceList {
+  list-style: none;
+  margin: 5px 0 12px;
+  padding: 0;
+}
+.practiceProblem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+.practiceProblem + li {
+  border-top: 1px solid var(--line);
+}
+.practiceProblem strong {
+  overflow-wrap: anywhere;
+}
+.practiceProblem button {
+  flex-shrink: 0;
+}

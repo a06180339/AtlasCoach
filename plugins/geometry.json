@@ -1,0 +1,14 @@
+{
+  "id": "geometry",
+  "name": {"zh": "GeoGebra", "en": "GeoGebra"},
+  "description": {"zh": "打开 GeoGebra 官网绘制函数和构造几何图形。", "en": "Open GeoGebra to plot functions and construct geometric figures."},
+  "category": "math",
+  "version": "1.0.0",
+  "author": "Atlas Coach",
+  "permissions": ["browser:geogebra"],
+  "dependencies": {},
+  "entry": "builtin:geometry",
+  "apiVersion": 1,
+  "tools": ["geometry"],
+  "changelog": "初始版本。 Initial release."
+}

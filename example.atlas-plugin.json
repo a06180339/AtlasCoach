@@ -1,0 +1,15 @@
+{
+  "id": "practice-checklist",
+  "name": {"zh": "练习检查清单", "en": "Practice checklist"},
+  "description": {"zh": "一份可以在训练前阅读的简短清单。", "en": "A short checklist to review before practice."},
+  "category": "community",
+  "version": "1.0.0",
+  "author": "Example Community",
+  "permissions": ["text:display"],
+  "dependencies": {},
+  "entry": "content",
+  "apiVersion": 1,
+  "tools": ["practice-checklist"],
+  "changelog": "初始版本。 Initial release.",
+  "content": "练习前确认题目范围和限时。\n练习后记录第一次卡住的位置，并安排一次重做。"
+}

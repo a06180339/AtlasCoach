@@ -1,0 +1,14 @@
+{
+  "id": "graph",
+  "name": {"zh": "图论编辑器", "en": "Graph editor"},
+  "description": {"zh": "绘制有向图或无向图，查看遍历和最短路。", "en": "Draw directed or undirected graphs and inspect traversals and shortest paths."},
+  "category": "math",
+  "version": "1.0.0",
+  "author": "Atlas Coach",
+  "permissions": ["files:export"],
+  "dependencies": {},
+  "entry": "builtin:graph",
+  "apiVersion": 1,
+  "tools": ["graph"],
+  "changelog": "初始版本。 Initial release."
+}

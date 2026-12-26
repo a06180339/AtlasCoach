@@ -1,0 +1,14 @@
+{
+  "id": "image",
+  "name": {"zh": "图片编辑器", "en": "Image editor"},
+  "description": {"zh": "批注、裁剪、旋转并导出本地图片。", "en": "Annotate, crop, rotate and export local images."},
+  "category": "writing",
+  "version": "1.0.0",
+  "author": "Atlas Coach",
+  "permissions": ["files:choose", "files:export"],
+  "dependencies": {},
+  "entry": "builtin:image",
+  "apiVersion": 1,
+  "tools": ["image"],
+  "changelog": "初始版本。 Initial release."
+}

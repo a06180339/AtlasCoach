@@ -1,0 +1,14 @@
+{
+  "id": "calculator",
+  "name": {"zh": "科学计算器", "en": "Scientific calculator"},
+  "description": {"zh": "计算科学表达式、整数行列式、最大公约数与模逆元，支持本地 MCP。", "en": "Evaluate scientific expressions, integer determinants, greatest common divisors and modular inverses, with local MCP support."},
+  "category": "math",
+  "version": "1.0.0",
+  "author": "Atlas Coach",
+  "permissions": ["mcp:calculate"],
+  "dependencies": {},
+  "entry": "builtin:calculator",
+  "apiVersion": 1,
+  "tools": ["calculator", "atlas_calculate"],
+  "changelog": "初始版本。 Initial release."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "coach",
+  "name": {"zh": "AI 教练", "en": "AI coach"},
+  "description": {"zh": "预览发送内容并确认后获取解题提示、难度估计和题解反馈。", "en": "Preview and approve what to send before requesting hints, difficulty estimates or editorial feedback."},
+  "category": "coach",
+  "version": "1.0.0",
+  "author": "Atlas Coach",
+  "permissions": ["ai:send"],
+  "dependencies": {},
+  "entry": "builtin:coach",
+  "apiVersion": 1,
+  "tools": ["coach"],
+  "changelog": "初始版本。 Initial release."
+}
