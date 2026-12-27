@@ -6,6 +6,27 @@
 
 [下载 Windows x64 正式版](https://github.com/a06180339/AtlasCoach/releases/latest) · [首次启动与升级](PORTABLE.md)
 
+## 界面预览
+
+所有截图均使用虚构题目和演示笔记。
+
+![知识树](screenshots/zh/knowledge.png)
+
+<details>
+<summary>展开查看其余五张截图</summary>
+
+![出题台](screenshots/zh/authoring.png)
+
+![题面预览](screenshots/zh/formula.png)
+
+![个人题库](screenshots/zh/personal.png)
+
+![文件中心](screenshots/zh/files.png)
+
+![插件市场](screenshots/zh/market.png)
+
+</details>
+
 ## 从这里开始
 
 - **偏好与来源** 支持 Codeforces、AtCoder 和洛谷。洛谷 UID 可同步公开通过题目。需要提交日期时，在本机录入本人的洛谷 Cookie 并明确绑定。登录态可能失效。

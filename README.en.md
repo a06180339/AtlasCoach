@@ -6,6 +6,27 @@ Atlas Coach is a Windows desktop app for competitive programmers. Plan a practic
 
 [Download for Windows x64](https://github.com/a06180339/AtlasCoach/releases/latest) · [Report a bug](https://github.com/a06180339/AtlasCoach/issues)
 
+## Screenshots
+
+All screenshots use fictional problems and notes.
+
+![Knowledge Tree](screenshots/en/knowledge.png)
+
+<details>
+<summary>View five more screenshots</summary>
+
+![Problem Studio](screenshots/en/authoring.png)
+
+![Statement Preview](screenshots/en/formula.png)
+
+![My Problems](screenshots/en/personal.png)
+
+![File Center](screenshots/en/files.png)
+
+![Plugin Marketplace](screenshots/en/market.png)
+
+</details>
+
 ## Get started
 
 1. Download the Windows x64 ZIP from Releases, extract the entire folder, and run **AtlasCoachTauri.exe**. Keep the runtime folder and WebView2 loader next to the executable. Windows 10 or 11 with Microsoft Edge WebView2 is required.
