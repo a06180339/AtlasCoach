@@ -9,7 +9,7 @@ if((Test-Path $root) -and !(Test-Path (Join-Path $root '.atlas-tauri'))){throw '
 if((Get-Process -Name AtlasCoachTauri -ErrorAction SilentlyContinue|Where-Object Path -eq (Join-Path $root 'AtlasCoachTauri.exe'))){throw 'Close the running Atlas Coach Tauri instance before updating.'}
 $runtime=Join-Path $root 'runtime'
 New-Item $runtime -ItemType Directory -Force | Out-Null
-Set-Content (Join-Path $root '.atlas-tauri') 'Atlas Coach Tauri 1.1.0'
+Set-Content (Join-Path $root '.atlas-tauri') 'Atlas Coach Tauri 1.1.1'
 foreach($folder in "templates","static"){
     New-Item -ItemType Directory -Force "$runtime/$folder"|Out-Null
 }
