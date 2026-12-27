@@ -37,6 +37,12 @@ fn legacy(service: &Bridge, r: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, St
             .header("Cache-Control", "no-store")
             .body(
                 [
+                    include_str!("library-language.js"),
+                    "\n;installLibraryLanguage(",
+                    include_str!("library.en.json"),
+                    ",",
+                    include_str!("../../src/topics.en.json"),
+                    ");\n",
                     include_str!("studio-language.js"),
                     include_str!("embed.js"),
                     if smoke() {

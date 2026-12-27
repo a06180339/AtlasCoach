@@ -33,7 +33,7 @@ if (editor) {
   editor.onsubmit = (e) => {
     if (dirty && e.submitter?.value === 'toggle') {
       e.preventDefault()
-      alert('请先保存当前修改。')
+      alert(document.documentElement.lang === 'en' ? 'Save your changes first.' : '请先保存当前修改。')
       return
     }
     dirty = false

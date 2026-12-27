@@ -12,7 +12,13 @@ Atlas Coach is a Windows desktop app for competitive programmers. Plan a practic
 2. Select **EN** in the top bar. The standalone app starts with an empty library. You can use the core features without an AI account, Codex, or a separate Python installation.
 3. Add a problem, link it to a topic, and start a timed practice session. You can switch pages while the timer runs.
 
-The latest release may lag behind the source tree. The English topic glossary and localized Problem Studio are included in this source revision. Custom names, problem titles, and notes keep their original language. Some legacy Study screens still use Chinese.
+The latest release may lag behind the source tree. This source revision includes English labels for topics, Problem Studio, My Problems, and File Center. Custom names, problem titles, and notes keep their original language. Some legacy Study screens still use Chinese.
+
+## My Problems and File Center
+
+Use **My Problems** for your own problem list. In the standalone app, open a problem to update its status and notes, or select **Editorial** to write a linked explanation. When connected to Study, you can also filter by judge, topic, and review status.
+
+Open **File Center** to find notes and editorials. In the standalone app, select **New note** for a standalone document, or choose a problem or topic to create a linked note. You can preview Markdown, archive notes, and restore them later. When connected to Study, you can preview indexed files or copy their paths.
 
 ## Problem Studio
 

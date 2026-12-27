@@ -533,6 +533,37 @@ true`)
     await evaluate('!!document.querySelector("dialog[open]")'),
     false,
   )
+  const frameSource = async file => readFile(join(client, 'src-tauri/src', file), 'utf8')
+  const libScript = await frameSource('library-language.js')
+  const labels = await frameSource('library.en.json')
+  const topics = await readFile(join(client,'src/topics.en.json'),'utf8')
+  await evaluate(`{
+    history.replaceState(null,'','/learn/personal'+location.hash)
+    const fixture=document.createElement('div')
+    fixture.id='libTest'
+    fixture.innerHTML='<div class="lx-problem"><strong><a>保存</a></strong><a class="lx-chip">动态规划</a><small>洛谷 · P1001　已写题解</small><span>Atlas 已通过 · 待复习</span></div><select name="category"><option>个人题解</option></select><button>筛选</button><a class="book"><strong>复习</strong></a><textarea placeholder="笔记 / Notes">个人题库</textarea>'
+    document.body.append(fixture)
+    ${libScript}
+    installLibraryLanguage(${labels},${topics})
+    window.testLanguage('en')
+    fixture.insertAdjacentHTML('beforeend','<button class="more">管理与复习</button>')
+    true
+  }`)
+  await waitText('#libTest .more','Manage & review')
+  await waitText('#libTest .lx-chip','Dynamic Programming')
+  await waitText('#libTest small','Luogu · P1001　Editorial written')
+  await waitText('#libTest span','Solved in Atlas · Due for review')
+  await waitText('#libTest option','Personal editorials')
+  assert.equal(await evaluate("document.querySelector('#libTest select').value"),'个人题解')
+  assert.equal(await text('#libTest strong'),'保存')
+  assert.equal(await text('#libTest .book strong'),'复习')
+  assert.equal(await evaluate("document.querySelector('#libTest textarea').value"),'个人题库')
+  await evaluate("window.testLanguage('zh')")
+  await waitText('#libTest .more','管理与复习')
+  await waitText('#libTest option','个人题解')
+  await waitText('#libTest .lx-chip','动态规划')
+  await evaluate("document.querySelector('#libTest').remove()")
+
   assert.deepEqual(errors, [])
   console.log(
     'PASS Marketplace permission preview and installation, theme and language switches, two workspace tabs, MCP revocation and matching calculator result.',
