@@ -89,9 +89,11 @@ import './desktop.css'
 import { OjTotals, OjReport } from './OjReport'
 import Tree from './Tree'
 import mark from './mark.svg'
+import es from './es.json'
+let language = 'zh'
 let en = false,
   zone
-const t = (a, b) => (en ? b : a),
+const t = (a, b) => (language === 'es' && typeof b === 'string' && Object.hasOwn(es, b) ? es[b] : en ? b : a),
   now = () => Math.floor(Date.now() / 1000)
 const fmt = (
   s,
@@ -197,7 +199,8 @@ function App() {
     main = useRef(),
     q = useRef(),
     prefs = planner.prefs
-  en = prefs.lang === 'en'
+  language = ['en', 'es'].includes(prefs.lang) ? prefs.lang : 'zh'
+  en = language !== 'zh'
   zone = prefs.zone || Intl.DateTimeFormat().resolvedOptions().timeZone
   const light = prefs.theme === 'light',
     compact = prefs.compact === '1'
@@ -249,13 +252,13 @@ function App() {
     if (path === 'dashboard' && planner.rev != null) refresh()
   }, [path])
   effect(() => {
-    document.documentElement.lang = en ? 'en' : 'zh'
+    document.documentElement.lang = language
     localStorage.setItem('atlas-theme', light ? 'light' : 'dark')
     skin()
-  }, [light, en])
+  }, [light, language])
   function skin() {
     frame.current?.contentWindow?.postMessage(
-      { theme: light ? 'light' : 'dark', lang: en ? 'en' : 'zh' },
+      { theme: light ? 'light' : 'dark', lang: language },
       'http://atlas.localhost',
     )
   }
@@ -286,7 +289,7 @@ function App() {
     }
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
-  }, [path, light, framePage, en])
+  }, [path, light, framePage, language])
   const syncNow = (x) =>
     api('sync/refresh', x)
       .then((v) => {
@@ -572,6 +575,9 @@ function App() {
           </form>
           <button title={t('刷新数据', 'Refresh data')} onClick={refresh}>
             <RefreshCw />
+          </button>
+          <button title={language === 'es' ? 'English' : 'Español'} onClick={() => pref({ lang: language === 'es' ? 'en' : 'es' })}>
+            {language === 'es' ? 'EN' : 'ES'}
           </button>
           <button onClick={() => pref({ lang: en ? 'zh' : 'en' })}>
             <Globe />
@@ -1165,7 +1171,7 @@ function Bank({ planner, estimate }) {
           {
             <input
               name="tag"
-              key={String(en) + filter.tag}
+              key={language + filter.tag}
               defaultValue={topic(filter.tag, t)}
               placeholder={t('知识点', 'Topic')}
             />
@@ -1782,9 +1788,10 @@ function Preferences({ planner, pref, local, sync, syncNow, profile, open }) {
             pref(Object.fromEntries(new FormData(e.target)))
           }}
         >
-          <select name="lang" defaultValue={en ? 'en' : 'zh'}>
+          <select name="lang" key={language} defaultValue={language}>
             <option value="zh">简体中文</option>
             <option value="en">English</option>
+            <option value="es">Español</option>
           </select>
           <input
             name="region"

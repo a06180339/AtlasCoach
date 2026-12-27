@@ -1,6 +1,6 @@
-# Atlas Coach v1.1.1 · Windows x64
+# Atlas Coach v1.1.2 · Windows x64
 
-取得 AtlasCoach-v1.1.1-win-x64.zip，完整解压到新目录，打开 AtlasCoachTauri.exe。请保留 runtime 和 WebView2Loader.dll。需要 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。程序尚未做代码签名，请核对发布页的 SHA-256。不要关闭系统安全保护。
+取得 AtlasCoach-v1.1.2-win-x64.zip，完整解压到新目录，打开 AtlasCoachTauri.exe。请保留 runtime 和 WebView2Loader.dll。需要 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。程序尚未做代码签名，请核对发布页的 SHA-256。不要关闭系统安全保护。
 
 首次使用可在「我的题目」添加题目、来源、题号和链接，再到「题库」点「训练」。从「工具工作区」打开计算器或图论画布。AI 教练默认关闭，不必提供密钥。日历和账号同步需要网络。
 

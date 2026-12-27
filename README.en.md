@@ -1,3 +1,5 @@
+> Selecciona ES en la barra superior para usar Atlas Coach en español. Algunos temas avanzados y mensajes antiguos siguen en inglés o chino.
+
 # Atlas Coach
 
 [简体中文](README.md) · English

@@ -65,6 +65,17 @@ class AuthoringTests(unittest.TestCase):
         self.assertIn("## Input format", md)
         self.assertEqual(parse_statement(md)["description"], "输入格式")
 
+    def test_spanish_round_trip(self):
+        form = dict(csrf=self.csrf, lang="es", title="题目", description="输入格式",
+                    sample_input="1", sample_output="2")
+        preview = self.client.post("/learn/authoring/preview", data=form)
+        self.assertIn(b"## Ejemplo #1", preview.data)
+        self.assertEqual(self.client.post("/learn/authoring/save", data=form).status_code, 302)
+        path, = (self.base / "authored-problems").iterdir()
+        md = (path / "problem.md").read_text("utf8")
+        self.assertIn("## Formato de entrada", md)
+        self.assertEqual(parse_statement(md)["description"], "输入格式")
+
     def test_create_reopen_edit_solution_download(self):
         url, path = self.create()
         statement = path / "problem.md"

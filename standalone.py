@@ -132,6 +132,8 @@ def clean_tag(tag):
 def normalize_number(source, number):
     if not isinstance(number, str) or not re.fullmatch(r"[\w.-]{1,80}", number):
         raise ValueError()
+    if source == "Luogu" and re.fullmatch(r"AT_[A-Za-z0-9_]{4,40}", number, re.I):
+        return "AT_" + number[3:].lower()
     return number.lower() if source == "AtCoder" else number.upper()
 
 

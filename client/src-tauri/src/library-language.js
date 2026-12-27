@@ -9,7 +9,8 @@ function installLibraryLanguage(labels, topics) {
 
   const original = new WeakMap()
   const lookup = (table, key) => (Object.hasOwn(table, key) ? table[key] : key)
-  const topic = (name) => lookup(topics, name)
+  const spanish = (value) => language === 'es' ? lookup(window.atlasSpanish || {}, value) : value
+  const topic = (name) => spanish(lookup(topics, name))
   const translate = (text) => {
     const key = text.trim()
     let value = lookup(labels, key)
@@ -55,8 +56,9 @@ function installLibraryLanguage(labels, topics) {
           (m) => lookup(labels, m),
         )
         .replace(/(已写题解|待写题解)$/, (m) => lookup(labels, m))
-    return text.replace(key, () => value)
+    return text.replace(key, () => spanish(value))
   }
+  let language = 'zh'
   let english = false
   function update(node, attr, render) {
     const value = attr ? node.getAttribute(attr) : node.data
@@ -136,12 +138,12 @@ function installLibraryLanguage(labels, topics) {
     if (
       e.origin !== 'http://tauri.localhost' ||
       e.source !== parent ||
-      !['zh', 'en'].includes(e.data?.lang)
+      !['zh', 'en', 'es'].includes(e.data?.lang)
     )
       return
-    const next = e.data.lang === 'en'
-    if (english === next) return
-    english = next
+    if (language === e.data.lang) return
+    language = e.data.lang
+    english = language !== 'zh'
     observer.disconnect()
     document.body.querySelectorAll('*').forEach(render)
     if (english) observe()

@@ -70,11 +70,13 @@
       'Enter a single-line title of 1–100 characters.',
     '样例数量无效（最多 50 组）。': 'Use at most 50 samples.',
   }
-  const reverse = Object.fromEntries(
-    Object.entries(labels).map(([a, b]) => [b, a]),
-  )
-  function localize(en) {
-    const dict = en ? labels : reverse
+  function localize(language) {
+    const en = language === 'en'
+    const dict = Object.create(null)
+    for (const [zh, english] of Object.entries(labels)) {
+      const es = window.atlasSpanish?.[english] ?? english
+      dict[zh] = dict[english] = dict[es] = language === 'es' ? es : en ? english : zh
+    }
     const root = document.querySelector('.authoring')
     if (!root) return
     const form = root.querySelector('#statement-editor')
@@ -85,7 +87,7 @@
       lang.name = 'lang'
       form.append(lang)
     }
-    lang.value = en ? 'en' : 'zh'
+    lang.value = language
     const title = form.querySelector('[name=title]')
     for (const el of [
       root,
@@ -104,12 +106,12 @@
         if (node.nodeType !== 3) continue
         const v = node.data.trim()
         if (Object.hasOwn(dict, v)) node.data = node.data.replace(v, dict[v])
-        else if (/^(样例|Sample) #\d+$/.test(v))
-          node.data = v.replace(/^(样例|Sample)/, en ? 'Sample' : '样例')
+        else if (/^(样例|Sample|Ejemplo) #\d+$/.test(v))
+          node.data = v.replace(/^(样例|Sample|Ejemplo)/, language === 'es' ? 'Ejemplo' : en ? 'Sample' : '样例')
         else if (el.matches('.author-list-head span'))
           node.data = v.replace(
-            / 道$| problems?$/,
-            en ? (v.startsWith('1 ') ? ' problem' : ' problems') : ' 道',
+            / 道$| problems?$| problemas?$/,
+            language === 'es' ? (v.startsWith('1 ') ? ' problema' : ' problemas') : en ? (v.startsWith('1 ') ? ' problem' : ' problems') : ' 道',
           )
       }
     }
@@ -118,16 +120,15 @@
     if (
       e.origin !== 'http://tauri.localhost' ||
       e.source !== parent ||
-      !['zh', 'en'].includes(e.data?.lang)
+      !['zh', 'en', 'es'].includes(e.data?.lang)
     )
       return
-    const en = e.data.lang === 'en'
     document.documentElement.lang = e.data.lang
     if (!document.querySelector('.authoring')) return
-    localize(en)
+    localize(e.data.lang)
     if (!window.atlasSampleObserver) {
       window.atlasSampleObserver = new MutationObserver(() =>
-        localize(document.documentElement.lang === 'en'),
+        localize(document.documentElement.lang),
       )
       window.atlasSampleObserver.observe(
         document.querySelector('#author-samples'),

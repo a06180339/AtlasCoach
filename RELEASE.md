@@ -1,3 +1,7 @@
+# Atlas Coach 1.1.2 · Windows x64
+
+Select ES to switch to Spanish. Some advanced topics and legacy messages remain in English or Chinese. Back up your library before upgrading.
+
 # Atlas Coach 1.1.1 · Windows x64
 
 - 修复独立题库静默截断标题和笔记的问题。名称上限 150，笔记上限 50,000，按浏览器 UTF-16 长度计算。超限时保留输入并提示修改，原记录不变。旧版已截断的文字无法自动恢复。

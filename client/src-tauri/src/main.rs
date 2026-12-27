@@ -37,6 +37,9 @@ fn legacy(service: &Bridge, r: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, St
             .header("Cache-Control", "no-store")
             .body(
                 [
+                    "\n;window.atlasSpanish = ",
+                    include_str!("../../src/es.json"),
+                    ";\n",
                     include_str!("library-language.js"),
                     "\n;installLibraryLanguage(",
                     include_str!("library.en.json"),

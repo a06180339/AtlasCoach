@@ -1,3 +1,4 @@
+import es from './es.json'
 import names from './topics.en.json'
 
 export function englishTopic(name) {
@@ -8,15 +9,15 @@ export function topic(name, t) {
 }
 export function matchesTopic(node, query) {
   const clean = (s) => String(s).toLowerCase().replace(/[’']/g, '').trim()
-  return [node.name, englishTopic(node.name), ...(node.aliases || [])].some(
+  return [node.name, englishTopic(node.name), es[englishTopic(node.name)] || "", ...(node.aliases || [])].some(
     (label) => clean(label).includes(clean(query)),
   )
 }
 export function bankTag(value, original) {
-  if (value === englishTopic(original)) return original
+  if (value === englishTopic(original) || value === es[englishTopic(original)]) return original
   return (
     Object.keys(names).find(
-      (key) => names[key].toLowerCase() === value.trim().toLowerCase(),
+      (key) => (es[names[key]] || '').toLowerCase() === value.trim().toLowerCase() || names[key].toLowerCase() === value.trim().toLowerCase(),
     ) ?? value
   )
 }

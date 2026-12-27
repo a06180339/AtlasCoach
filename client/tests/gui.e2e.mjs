@@ -398,6 +398,9 @@ try {
     until(expected, async () => (await text(selector))?.includes(expected))
 
   await waitText('main h1', '插件市场')
+  await click('header button', 'ES')
+  await waitText('main h1', 'Catálogo de extensiones')
+  assert.equal(await evaluate('document.documentElement.lang'), 'es')
   await click('header button', 'EN')
   await waitText('main h1', 'Plugin marketplace')
   assert.equal(await evaluate('document.documentElement.lang'), 'en')
@@ -415,6 +418,7 @@ try {
     fixture.className='authoring'
     fixture.innerHTML='<h1>出题台</h1><form id="statement-editor"><input name="title" value="题面"><label>题目描述 <textarea>样例</textarea></label><div id="author-samples"></div></form>'
     document.body.append(fixture)
+    window.atlasSpanish = ${await readFile(join(client,'src/es.json'),'utf8')}
     ${studioScript}
     window.testLanguage=lang=>dispatchEvent(new MessageEvent('message',{source:parent,origin:'http://tauri.localhost',data:{lang}}))
     window.testLanguage('en')
@@ -423,6 +427,9 @@ try {
   }`)
   await waitText('.authoring h1','Problem Studio')
   await waitText('.authoring h3','Sample #2')
+  await evaluate("window.testLanguage('es')")
+  await waitText('.authoring h1','Editor de problemas')
+  await waitText('.authoring h3','Ejemplo #2')
   assert.equal(await evaluate("document.querySelector('.authoring textarea').value"),'样例')
   await evaluate("window.testLanguage('zh')")
   await waitText('.authoring h1','出题台')
@@ -512,9 +519,8 @@ true`)
   for (const label of ['审阅题解', '起草题解']) {
     await click('header .actions button', label)
     await dialogButton('取消')
-    assert.equal(
-      await evaluate('!!document.querySelector("dialog[open]")'),
-      false,
+    await until('permission dialog closed', () =>
+      evaluate('!document.querySelector("dialog[open]")'),
     )
   }
   await click('header .actions button', '估难度')

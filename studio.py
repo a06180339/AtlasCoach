@@ -54,10 +54,14 @@ EN_FIELDS = {
 }
 
 
+ES_FIELDS = dict(zip(EN_FIELDS, ("# ", "## Contexto\n\n", "## Enunciado del problema\n\n",
+                                 "## Formato de entrada\n\n", "## Formato de salida\n\n", "## Notas y restricciones\n\n")))
+
+
 def statement_markdown(draft, lang="zh"):
-    fields = EN_FIELDS if lang == "en" else FIELDS
+    fields = ES_FIELDS if lang == "es" else EN_FIELDS if lang == "en" else FIELDS
     sample_label, input_label, output_label = (
-        ("Sample", "Input", "Output") if lang == "en" else ("样例", "输入", "输出")
+        ("Ejemplo", "Entrada", "Salida") if lang == "es" else ("Sample", "Input", "Output") if lang == "en" else ("样例", "输入", "输出")
     )
     blocks = []
 
@@ -99,7 +103,7 @@ def parse_statement(text):
         value = text[match.end() : end]
         key = match.group(1)
         if key in FIELDS:
-            heading = FIELDS[key] if value.startswith(FIELDS[key]) else EN_FIELDS[key]
+            heading = ES_FIELDS[key] if value.startswith(ES_FIELDS[key]) else FIELDS[key] if value.startswith(FIELDS[key]) else EN_FIELDS[key]
             if not value.startswith(heading):
                 raise ValueError("题面标题不完整。")
             draft[key] = value[len(heading) :]
