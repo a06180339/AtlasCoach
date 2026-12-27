@@ -74,7 +74,7 @@ function installLibraryLanguage(labels, topics) {
     else node.data = display
   }
   const skip =
-    'pre,code,script,style,textarea,dd,.atlas-problem-title,#atlasProblemTitle,.book strong,.book small:not(:first-of-type),#lx-notes label span,.file-item div>a:not(.button,.lx-chip),.lx-problem strong,.timeline,.markdown,.file-preview-text,.atlas-event-title,.atlas-problem-main strong'
+    'pre,code,script,style,textarea,dd,.atlas-problem-title,#atlasProblemTitle,.book strong,.book:not([href*="/authoring/"]) small:not(:first-of-type),#lx-notes label span,.file-item div>a:not(.button,.lx-chip),.lx-problem strong,.timeline,.markdown,.file-preview-text,.atlas-event-title,.atlas-problem-main strong'
   function render(el) {
     if (!el || el.closest('script,style,code,pre')) return
     for (const attr of ['aria-label', 'placeholder', 'title'])
