@@ -2,6 +2,8 @@
 
 面向 OI 和 ICPC 的 Windows 桌面训练工具。用题目、计划和实际提交串起选题、练习、复盘与补题。
 
+[下载 Windows x64 预览版](https://github.com/a06180339/AtlasCoach/releases/tag/v0.2.0) · [首次启动与升级](PORTABLE.md)
+
 ## 从这里开始
 
 - **偏好与来源** 支持 Codeforces、AtCoder 和洛谷。洛谷 UID 可同步公开通过题目。需要提交日期时，在本机录入本人的洛谷 Cookie 并明确绑定。登录态可能失效。
@@ -25,3 +27,8 @@
 训练工作流参考 [CP Coach](https://github.com/rjamshidbek01-uz/cp-coach)，统计和补题设计参考 [TLE](https://github.com/cheran-senthil/TLE)，工具设计参考 [7fa4 Chat](https://github.com/for-fo-f-zsq/7fa4-chat)，未打包上述项目的源码、数据库或安装包。
 
 Atlas Coach 自有代码采用 [GPL-3.0-only](LICENSE)。第三方依赖与资源遵循各自的授权，详见 [第三方说明](THIRD_PARTY.md)。
+
+
+## 支持开发
+
+Atlas Coach 可以免费使用。欢迎提交可复现的问题、改进文档，或分享你比赛后整理补题的习惯。请先遮挡账号、Cookie 和个人笔记。自愿赞助不影响任何功能，赞助入口暂未开放。

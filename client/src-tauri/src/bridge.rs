@@ -30,7 +30,13 @@ impl Bridge {
     pub fn launch() -> std::io::Result<Self> {
         let root = std::env::current_exe()?.parent().unwrap().join("runtime");
         let paths: Value = serde_json::from_slice(&std::fs::read(root.join("paths.json"))?)?;
-        let mut child = Command::new(paths["python"].as_str().unwrap_or("python.exe"))
+        // Resolve portable builds against the executable, independent of the launch directory.
+        let python = match paths["python"].as_str() {
+            Some(path) => std::path::PathBuf::from(path),
+            None if paths["portable"] == true => root.join("python").join("python.exe"),
+            None => "python.exe".into(),
+        };
+        let mut child = Command::new(python)
             .current_dir(root)
             .args(["-B", "-u", "-X", "utf8", "ipc.py"])
             .creation_flags(0x08000000)
