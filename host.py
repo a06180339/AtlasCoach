@@ -24,6 +24,7 @@ else:
     import standalone as atlas
     from standalone import atomic_text, is_due
 
+    atlas.configure(SETTINGS.get("library_parent"))
     atlas.initialize()
     ATLAS = atlas.BASE_DIR
     sys.modules["atlas_bank"] = sys.modules["atlas_core"] = atlas

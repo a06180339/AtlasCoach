@@ -2,7 +2,7 @@
 
 面向 OI 和 ICPC 的 Windows 桌面训练工具。用题目、计划和实际提交串起选题、练习、复盘与补题。
 
-[下载 Windows x64 正式版](https://github.com/a06180339/AtlasCoach/releases/tag/v1.0.0) · [首次启动与升级](PORTABLE.md)
+[下载 Windows x64 正式版](https://github.com/a06180339/AtlasCoach/releases/latest) · [首次启动与升级](PORTABLE.md)
 
 ## 从这里开始
 
@@ -14,7 +14,7 @@
 
 ## 安装和开发
 
-首次启动可使用本地空库。已有 Study 的用户可配置原目录，保留完整编辑器。AI 教练默认关闭，可在插件市场启用。详见[系统架构](ARCHITECTURE.md)、[插件开发指南](plugins/README.md)、[计算器 MCP](mcp/README.md) 和[验收与回滚](RELEASE.md)。开发环境、构建和恢复步骤见 [TAURI.md](TAURI.md)。该项目使用了 AI 开发。
+从 1.1 起，独立版自带出题台与 Markdown 笔记，支持样例、题解关联和公式预览。已有 Study 的用户可继续连接原目录。AI 教练默认关闭，可在插件市场启用。详见[系统架构](ARCHITECTURE.md)、[插件开发指南](plugins/README.md)、[计算器 MCP](mcp/README.md) 和[验收与回滚](RELEASE.md)。开发环境、构建和恢复步骤见 [TAURI.md](TAURI.md)。该项目使用了 AI 开发。
 
 ## 致谢与授权
 

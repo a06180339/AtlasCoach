@@ -1,0 +1,35 @@
+{% extends "atlas_shell.html" %}
+{% block content %}
+{% if conflict is defined %}
+<h2>文件已变更，未覆盖原文</h2><p>请先复制本次编辑，再重新打开文件核对。</p>
+<textarea rows="18" readonly>{{ conflict }}</textarea><a href="{{url_for('notebook',key=key,type='archive' if archived else '')}}">重新打开</a>
+{% else %}
+{% set labels={'':'全部','note':'独立笔记','topic':'知识笔记','problem':'个人题解','studio':'自编题','archive':'归档'} %}
+<header class="bar"><h1>笔记与文件</h1><a class="button primary" href="/learn/files/new">＋ 新建笔记</a></header>
+<div class="books"><aside>
+<form class="filter" action="/learn/files"><input type="search" name="q" value="{{q}}" placeholder="搜索标题、题号或正文">
+<select name="type" aria-label="类别">{% for k,v in labels.items() %}<option value="{{k}}" {% if category==k %}selected{% endif %}>{{v}}</option>{% endfor %}</select><button>查找</button></form>
+<p class="secondary">{{rows|length}} 份文档 {% if warnings %} · {{warnings}} 份文件无法读取{% endif %}</p>
+<div class="shelf">{% for row in rows %}<a class="book" href="{{row.href}}" {% if row.selected %}aria-current="page"{% endif %}><strong>{{row.title}}</strong><small>{{labels[row.kind]}} · {{row.date}}</small>{% if row.info and row.info!=row.title %}<small>{{row.info}}</small>{% endif %}</a>{% else %}<p class="secondary">暂无匹配的文档</p>{% endfor %}</div>
+</aside><section>
+{% if key %}
+<div class="bar"><h2>{{owners.get(key,'Markdown 笔记')}}</h2>
+{% if key.startswith('problem-') %}<a href="/learn/problem/atlas/{{key[8:]}}">返回关联题目 ↗</a>{% endif %}</div>
+<form method="post" class="author-form" id="note-editor">
+<input name="csrf" type="hidden" value="{{csrf}}"><input name="revision" type="hidden" value="{{revision}}">
+<textarea name="text" rows="18" required placeholder="# 笔记标题&#10;&#10;写下你的推导，支持 Markdown 和 LaTeX。" {% if archived %}readonly{% endif %}>{{text}}</textarea>
+<div class="buttons">{% if not archived %}<button class="primary" name="action" value="save">保存笔记</button>{% endif %}
+<button type="button" data-preview="text">预览</button>
+{% if revision %}<a class="button" href="{{obsidian}}">Obsidian ↗</a><button name="action" value="toggle">{{'恢复' if archived else '归档'}}</button>{% endif %}</div>
+</form>
+{% else %}
+<h2>从一道题或一个知识点开始</h2>
+<p class="secondary">关联文档使用稳定的 ID 保存，改题名后仍可找到。独立笔记以第一行作为标题。</p>
+{% for kind,items,label in [('problem',problems,'个人题解'),('topic',nodes,'知识笔记')] %}
+{% if items %}<div class="picker"><label>{{label}}<select>{% for item in items %}<option value="{{url_for('notebook',key=kind+'-'+item.id)}}">{{owners[kind+'-'+item.id]}}</option>{% endfor %}</select></label><button data-pick>打开或创建</button></div>{% endif %}{% endfor %}
+<a href="/learn/authoring">在出题台编写题面与题解 →</a>
+{% endif %}
+<details><summary>本地保存位置与 Obsidian</summary><p>可在 Obsidian 中将以下文件夹的上一级作为独立仓库打开。外部编辑后请重新打开文档。请保留文件名及题面中的结构标记。</p><code>{{storage}}</code></details>
+</section></div>
+{% endif %}
+{% endblock %}

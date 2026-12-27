@@ -47,6 +47,7 @@ if (window === top && !window.__atlasSmoke) {
       'ability',
       'knowledge',
       'editor',
+      'files',
       'authoring',
     ]) {
       location.hash = '/' + path
@@ -62,8 +63,32 @@ if (window === top && !window.__atlasSmoke) {
         await wait(150)
       }
       await wait(600)
+      if (
+        path === 'authoring' &&
+        report.messages.some((m) => m.studioForm && m.notesPage === false) &&
+        report.messages.some((m) => m.notesPage)
+      ) {
+        const before = document.querySelector('iframe')
+        const preview = async () => {
+          for (let i = 0; i < 35; i++) {
+            const element = document.querySelector('.documentPreview[open]')
+            if (element) {
+              element.querySelector('button').click()
+              return true
+            }
+            await wait(100)
+          }
+          return false
+        }
+        before.contentWindow.postMessage(
+          { studioSmoke: true },
+          'http://atlas.localhost',
+        )
+        report.previewOpened = await preview()
+      }
       const f = document.querySelector('iframe')?.getBoundingClientRect()
       report[path] = {
+        actions: document.querySelectorAll('header .actions button').length,
         title: document.querySelector('header b')?.textContent,
         hash: location.hash,
         hero: !!document.querySelector('.hero'),

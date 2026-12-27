@@ -1,4 +1,19 @@
 ;(() => {
+  if (location.pathname === '/learn/authoring') {
+    window.addEventListener('message', (e) => {
+      if (
+        e.origin === 'http://tauri.localhost' &&
+        e.source === parent &&
+        e.data?.studioSmoke
+      ) {
+        const title = document.querySelector('#statement-editor [name=title]')
+        if (!title || title.value) return
+        title.value = 'Test preview'
+        document.querySelector('[name=description]').value = 'Formula $a+b$'
+        document.querySelector('[data-preview=statement]')?.click()
+      }
+    })
+  }
   if (location.pathname != '/learn/personal') return
   const q = (s) => document.querySelector(s)
   const link = q('a[href*="task=edit"][href*="problem="]')

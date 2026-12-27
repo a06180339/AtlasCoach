@@ -11,6 +11,9 @@ class Core(unittest.TestCase):
             for name in (
                 "host.py",
                 "standalone.py",
+                "studio.py",
+                "studio_io.py",
+                "notebook.py",
                 "plugins.py",
                 "ipc.py",
                 "sync.py",
@@ -21,6 +24,8 @@ class Core(unittest.TestCase):
             ):
                 shutil.copy(Path(__file__).with_name(name), root)
             shutil.copytree(Path(__file__).with_name("plugins"), root / "plugins")
+            for name in ("templates", "static"):
+                shutil.copytree(Path(__file__).with_name(name), root / name)
             env = dict(os.environ, LOCALAPPDATA=tmp, PYTHONPATH="")
             subprocess.run(
                 [sys.executable, "-B", "-c", CHECK], cwd=root, env=env, check=True
@@ -74,4 +79,50 @@ assert b'Demo' in get('/learn/personal').data
 for route in ['insights/dashboard','insights/graph','planner']:
     get(api+route)
 assert get(api+'insights/bank').json['total']==1
+from pathlib import Path
+import re
+def form(path):
+    raw=get(path).get_data(as_text=True)
+    return {k:v for k,v in re.findall(r'name="(csrf|revision)"[^>]* value="([^"]*)"',raw)}
+def post(path,body,code=302):
+    r=c.post(path,base_url=ipc.ORIGIN,headers=headers,data=body)
+    assert r.status_code==code,(path,r.status_code)
+    return r
+get('/static/atlas-authoring.js')
+get('/static/library.js')
+get('/static/library.css')
+get('/static/atlas-authoring.css')
+get('/learn/files')
+studio='/learn/authoring'
+draft=dict(form(studio),title='Demo',description='$A+B$',sample_input='1 2',sample_output='3')
+assert b'$A+B$' in post(studio+'/preview',draft,200).data
+assert not (host.ATLAS/'authored-problems').exists()
+entry=post(studio+'/save',draft).location
+assert b'obsidian://open' in get(entry).data
+post(entry+'/solution',dict(form(entry),revision='',solution='proof'))
+assert b'proof' in get(entry).data
+assert b'Demo' in get('/learn/files?type=studio').data
+pid=host.atlas.load_data()['problems'][0]['id']
+for key in ['topic-math','problem-'+pid,'new']:
+    path='/learn/files/'+key
+    if key=='new':path=get(path,302).location
+    body=dict(form(path), text='# Demo\\n<script>alert(1)</script>')
+    post(path,dict(body,csrf='bad'),403)
+    post(path,body)
+    assert b'/learn/files/' in get('/learn/files?q=Demo').data
+    assert b'&lt;script&gt;' in get(path).data
+    if key.startswith('problem'):
+        assert path.encode() in get('/learn/personal').data
+        assert ('/learn/problem/atlas/'+pid).encode() in get(path).data
+    fields=form(path)
+    note=host.ATLAS/'notes'/(path.split('/')[-1]+'.md')
+    note.write_text('external change',encoding='utf8')
+    post(path,dict(fields,text='conflict'),409)
+    assert note.read_text()=='external change'
+    archived=post(path,dict(form(path),text='external change',action='toggle')).location
+    assert not note.exists()
+    post(archived,dict(form(archived),text='external change',action='toggle'))
+    assert note.read_text()=='external change'
+get('/learn/files/not-a-document',404)
+
 """

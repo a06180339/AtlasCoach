@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/library.css">
+{% block extra_head %}{% endblock %}
+<script defer src="/static/library.js"></script>
+</head>
+<body data-section="{{page}}"><main id="content">
+{% for message in get_flashed_messages() %}<p role="status" class="notice">{{message}}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>{% block scripts %}{% endblock %}</body></html>

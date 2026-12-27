@@ -137,7 +137,11 @@
   const notify = () =>
     parent.postMessage(
       {
-        section: document.body.dataset.section,
+        section: location.pathname.startsWith('/learn/authoring')
+          ? 'authoring'
+          : document.body.dataset.section,
+        studioForm: !!document.querySelector('#statement-editor'),
+        notesPage: !!document.querySelector('.books'),
         height: innerHeight,
         ready: !!document.querySelector('#content'),
         nodes: document.querySelectorAll('svg text').length,

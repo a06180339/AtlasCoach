@@ -859,3 +859,32 @@ body {
   gap: 8px;
   margin-top: 20px;
 }
+
+.studioPermission.documentPreview {
+  width: min(780px, 90vw);
+  max-height: 85vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.documentPreview .heading {
+  display: flex;
+  position: sticky;
+  top: -24px;
+  background: var(--card);
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+  z-index: 2;
+}
+.documentPreview pre,
+.documentPreview .katex-display {
+  overflow: auto;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.documentPreview td,
+.documentPreview th {
+  border: 1px solid var(--line);
+  padding: 6px;
+}

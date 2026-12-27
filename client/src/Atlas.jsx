@@ -1,3 +1,4 @@
+const DocumentPreview = React.lazy(() => import('./DocumentPreview'))
 const Tools = React.lazy(() => import('./Tools'))
 import { usePlugins } from './usePlugins'
 import { Package, Pin, Wrench } from 'lucide-react'
@@ -188,6 +189,8 @@ function App() {
     [sync, S] = state({}),
     [error, E] = state(''),
     [ai, A] = state(null),
+    [preview, showPreview] = state(null),
+    [framePage, setFramePage] = state(''),
     [rev, R] = state(0)
   const frame = useRef(),
     main = useRef(),
@@ -239,6 +242,8 @@ function App() {
     }
   }, [sync])
   effect(() => {
+    setFramePage('')
+    showPreview(null)
     main.current.scrollTop = 0
     if (path === 'dashboard' && planner.rev != null) refresh()
   }, [path])
@@ -261,16 +266,26 @@ function App() {
       )
         return
       if (
-        (path === 'authoring' || path === 'problem') &&
+        (framePage === 'authoring' ||
+          path === 'authoring' ||
+          path === 'problem') &&
         ['review', 'draft', 'difficulty'].includes(e.data?.mode) &&
         typeof e.data.text === 'string'
       )
         A({ ...e.data })
-      if (e.data?.ready) skin()
+      if (
+        typeof e.data?.atlasPreview === 'string' &&
+        e.data.atlasPreview.length < 400000
+      )
+        showPreview(e.data.atlasPreview)
+      if (e.data?.ready) {
+        setFramePage(e.data.section)
+        skin()
+      }
     }
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
-  }, [path, light])
+  }, [path, light, framePage])
   const syncNow = (x) =>
     api('sync/refresh', x)
       .then((v) => {
@@ -282,6 +297,8 @@ function App() {
         else fail(e)
       })
   const workspace = usePlugins(api, go, A, fail)
+  const inStudio =
+    framePage === 'authoring' || (path === 'authoring' && !framePage)
   const coachOn = workspace.available('coach')
   const [pendingMode, requestCoach] = state(null)
   effect(() => requestCoach(null), [path])
@@ -313,9 +330,7 @@ function App() {
     ['reports', ChartNoAxesCombined, 'OJ 做题周报', 'OJ activity report'],
     ['ability', Brain, '做题分析', 'Analytics'],
     ['settings', Settings, '偏好与来源', 'Preferences'],
-  ].filter(
-    ([key]) => !local.standalone || !['files', 'authoring'].includes(key),
-  )
+  ]
   const groups = {
     0: t('训练', 'Practice'),
     3: t('工作区', 'Workspace'),
@@ -336,7 +351,7 @@ function App() {
       options: 'settings',
       overview: 'dashboard',
     }[path] || path
-  const page = nav.find((x) => x[0] === active)
+  const page = nav.find((x) => x[0] === (inStudio ? 'authoring' : active))
   const legacy = Object.assign(Object.create(null), {
     plans: 'training',
     managebank: 'bank',
@@ -474,7 +489,7 @@ function App() {
             <PanelLeft />
           </button>
           <b>{page ? t(page[2], page[3]) : t('搜索', 'Search')}</b>
-          {path === 'authoring' && (
+          {inStudio && (
             <div className="actions">
               <button onClick={() => startStudioAction('review')}>
                 <Sparkles />
@@ -656,7 +671,18 @@ function App() {
         }
       />
       {timer && <ClockWidget key={timer.x.id} {...{ timer, T, update }} />}
-      {pendingMode && path === 'authoring' && (
+      {preview !== null && (
+        <Boundary>
+          <React.Suspense fallback={null}>
+            <DocumentPreview
+              text={preview}
+              close={() => showPreview(null)}
+              t={t}
+            />
+          </React.Suspense>
+        </Boundary>
+      )}
+      {pendingMode && inStudio && (
         <StudioPermission
           plugin={workspace.plugins.find((p) => p.id === 'coach' && p.official)}
           action={workspace.action}

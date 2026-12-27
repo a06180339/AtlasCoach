@@ -2,20 +2,44 @@
 
 from pathlib import Path
 import json, os, re, threading, uuid
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlencode, quote
+from studio_io import atomic_text, workspace_lock
 from flask import Flask, request, render_template_string, redirect, abort
 
-app = Flask("atlas_workspace")
+app = Flask(__name__)
 BASE_DIR = Path(os.environ["LOCALAPPDATA"]) / "AtlasCoach" / "library"
 DATA_FILE = BASE_DIR / "data.json"
 BANK = BASE_DIR / "problem_bank.json"
 lock = threading.RLock()
 
 
-def atomic_text(path, text):
-    temp = path.with_suffix("." + uuid.uuid4().hex)
-    temp.write_text(text, encoding="utf-8")
-    temp.replace(path)
+def obsidian_uri(path):
+    return "obsidian://open?" + urlencode({"path": path.as_posix()}, quote_via=quote)
+
+
+def configure(directory):
+    global BASE_DIR, DATA_FILE, BANK
+    if directory:
+        parent = Path(directory)
+        if (
+            not parent.is_absolute()
+            or not parent.is_dir()
+            or str(parent).startswith(chr(92) * 2)
+        ):
+            raise RuntimeError("Select an existing local library directory")
+        BASE_DIR = parent.resolve() / "AtlasCoach-Library"
+        if BASE_DIR.resolve() != BASE_DIR or (
+            BASE_DIR.exists()
+            and not (BASE_DIR / "data.json").is_file()
+            and any(BASE_DIR.iterdir())
+        ):
+            raise RuntimeError("Cannot initialize an unrelated library")
+        DATA_FILE, BANK = BASE_DIR / "data.json", BASE_DIR / "problem_bank.json"
+    from studio import register_authoring
+    from notebook import register_notes
+
+    register_authoring(app, globals())
+    register_notes(app, globals())
 
 
 def load_data():
@@ -24,7 +48,25 @@ def load_data():
 
 def initialize():
     BASE_DIR.mkdir(parents=True, exist_ok=True)
-    with lock:
+    for file in (DATA_FILE, BANK):
+        if file.resolve() != file or (file.exists() and file.stat().st_nlink > 1):
+            raise OSError("Unsafe library file")
+    if DATA_FILE.exists():
+        data = load_data()
+        if (
+            not isinstance(data.get("nodes"), list)
+            or not any(n.get("id") == "root" for n in data["nodes"])
+            or any(
+                not re.fullmatch(r"[a-f0-9]{32}", str(p.get("id")))
+                for p in data["problems"]
+            )
+        ):
+            raise RuntimeError("Not a standalone Atlas Coach library")
+    elif BANK.exists():
+        raise RuntimeError(
+            "Missing library data.json; refusing to replace the existing bank"
+        )
+    with lock, workspace_lock(BASE_DIR):
         if not DATA_FILE.exists():
             atomic_text(
                 DATA_FILE,
@@ -133,7 +175,7 @@ def recommend(rows, tags, thinking, *, known, candidate_filter, limit, **kwargs)
 @app.route("/learn/<path:view>", methods=["GET", "POST"])
 def library(view):
     selected = view.split("/")[-1]
-    with lock:
+    with lock, workspace_lock(BASE_DIR):
         data = load_data()
         nodes = data["nodes"]
         problems = data["problems"]
@@ -195,11 +237,11 @@ def library(view):
 
 PAGE = """<!doctype html><html data-theme="dark"><head><meta charset="utf-8">
 <style>body{background:var(--page,#f4f7fb);color:var(--ink,#172134);font:15px/1.6 system-ui}form,section{padding:18px;border:1px solid var(--line,#8896ae);border-radius:14px;margin-bottom:12px}input,select,textarea,button{padding:10px;border-radius:8px;color:inherit;background:var(--surface,white);border:1px solid var(--line,#8896ae);margin:4px;max-width:95%}textarea{display:block;width:94%;min-height:110px}a{color:var(--accent,#345aac)}button{cursor:pointer}</style></head>
-<body data-section="personal"><main id="content">
+<body data-section="personal"><main id="content"><a href="/learn/files">笔记与文件 / Notes</a>
 <h2>本地题库 · Local library</h2>
 {% if view=='knowledge' %}<form method="post"><input type="hidden" name="type" value="topic"><input required name="name" placeholder="知识点 / Topic"><select name="node">{% for n in nodes %}<option value="{{n.id}}" {% if node==n.id %}selected{% endif %}>{{n.name}}</option>{% endfor %}</select><button>添加 / Add</button></form>{% endif %}
-<form method="post"><input name="name" required placeholder="题名 / Title" value="{{current.name}}"><select name="source">{% for s in ['Luogu','Codeforces','AtCoder','Local'] %}<option {% if current.source==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select><input name="number" required placeholder="题号 / ID" value="{{current.number}}"><input name="url" type="url" placeholder="URL" value="{{current.url}}">
+{% if current %}<a href="/learn/files/problem-{{current.id}}">编辑题解 / Editorial</a>{% endif %}<form method="post"><input name="name" required placeholder="题名 / Title" value="{{current.name}}"><select name="source">{% for s in ['Luogu','Codeforces','AtCoder','Local'] %}<option {% if current.source==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select><input name="number" required placeholder="题号 / ID" value="{{current.number}}"><input name="url" type="url" placeholder="URL" value="{{current.url}}">
 <select name="node">{% for n in nodes %}<option value="{{n.id}}" {% if current.get('node_id',node)==n.id %}selected{% endif %}>{{n.name}}</option>{% endfor %}</select>
 <label><input name="passed" type="checkbox" {% if current.passed %}checked{% endif %}>已通过 / Solved</label><textarea name="note" placeholder="笔记 / Notes">{{current.note}}</textarea><button>保存 / Save</button></form>
-{% for p in problems %}<section>{{p.source}} · {{p.number}} <a href="/learn/problem/atlas/{{p.id}}">{{p.name}}</a> {% if p.passed %}✓{% endif %}</section>{% endfor %}
+{% for p in problems %}<section>{{p.source}} · {{p.number}} <a href="/learn/problem/atlas/{{p.id}}">{{p.name}}</a> {% if p.passed %}✓{% endif %} · <a href="/learn/files/problem-{{p.id}}">题解 / Editorial</a></section>{% endfor %}
 </main></body></html>"""

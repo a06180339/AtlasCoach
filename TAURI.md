@@ -4,7 +4,7 @@ Windows 桌面训练工具。React + Tauri 2，使用 Python 本地数据服务�
 
 ## 本地开发
 
-安装 Node.js、Rust MSVC 构建工具、WebView2 和 Python 3.10+。执行 python -m pip install -r requirements.txt。空库模式使用 PATH 中的 python.exe，或在本地 paths.json 里只填 python 绝对路径。连接现有 Study 时参考 paths.example.json，另填 atlas 并安装对应环境的依赖。不要提交实际配置。下列 Python 全量测试及桌面冒烟使用 Study，独立模式可执行 python -m unittest tests_core tests_plugins，打包时去掉 -TestOnly。
+安装 Node.js、Rust MSVC 构建工具、WebView2 和 Python 3.10+。执行 python -m pip install -r requirements.txt。空库模式使用 PATH 中的 python.exe，或在本地 paths.json 里只填 python 绝对路径。连接现有 Study 时参考 paths.example.json，另填 atlas 并安装对应环境的依赖。不要提交实际配置。下列 Python 全量测试及桌面冒烟使用 Study，独立模式可执行 python -m unittest tests_core tests_plugins tests_studio，打包时去掉 -TestOnly。
 
 在项目根目录运行 PowerShell。若已安装到 PATH 的 Rust 可用，可略过 env.ps1。随本机工作区保留的 toolchain 只供本机开发。
 
