@@ -16,12 +16,6 @@
 
 首次启动可使用本地空库。已有 Study 的用户可配置原目录，保留完整编辑器。AI 教练默认关闭，可在插件市场启用。详见[系统架构](ARCHITECTURE.md)、[插件开发指南](plugins/README.md)、[计算器 MCP](mcp/README.md) 和[验收与回滚](RELEASE.md)。开发环境、构建和恢复步骤见 [TAURI.md](TAURI.md)。
 
-## 统计边界与隐私
-
-周报使用 UTC，按天和按周分别去重。重做通过可计入当周活动，不增加累计题数。各平台独立分档。缺时间的历史通过只计累计。训练质量指数描述练习行为，不能代替独立解题能力判断。洛谷提交窗口最多 90 天，完整年度活动取决于实际同步覆盖。
-
-本仓库不包含题库、题面、题解、个人笔记、账号配置和编译产物。桌面端禁用了题库抓取与批量 AI 标注接口。教练调用与题库抓取分开。使用外部模型或网站前，请确认你有权发送相应内容。
-
 ## 致谢与授权
 
 训练工作流参考 [CP Coach](https://github.com/rjamshidbek01-uz/cp-coach)，统计和补题设计参考 [TLE](https://github.com/cheran-senthil/TLE)，工具设计参考 [7fa4 Chat](https://github.com/for-fo-f-zsq/7fa4-chat)，未打包上述项目的源码、数据库或安装包。
@@ -31,6 +25,6 @@ Atlas Coach 自有代码采用 [GPL-3.0-only](LICENSE)。第三方依赖与资�
 
 ## 支持开发
 
-Atlas Coach 可以免费使用。欢迎提交可复现的问题、改进文档，或分享你比赛后整理补题的习惯。请先遮挡账号、Cookie 和个人笔记。
+Atlas Coach 可以免费使用。欢迎提交可复现的问题、改进文档·PR，或分享你比赛后整理补题的习惯。
 
-如果 Atlas Coach 帮你补掉了一道搁置很久的题，欢迎[在爱发电支持开发 ❤️](https://afdian.com/a/PeppaPig)。赞助将用于开发所需的 AI Token 和日常维护，完全自愿，不影响任何功能的使用。
+欢迎[在爱发电支持开发 ❤️](https://afdian.com/a/PeppaPig) 喵！作者吃不起 KFC 了呜呜呜。
