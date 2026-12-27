@@ -14,7 +14,7 @@
 
 ## 安装和开发
 
-首次启动可使用本地空库。已有 Study 的用户可配置原目录，保留完整编辑器。AI 教练默认关闭，可在插件市场启用。详见[系统架构](ARCHITECTURE.md)、[插件开发指南](plugins/README.md)、[计算器 MCP](mcp/README.md) 和[验收与回滚](RELEASE.md)。开发环境、构建和恢复步骤见 [TAURI.md](TAURI.md)。
+首次启动可使用本地空库。已有 Study 的用户可配置原目录，保留完整编辑器。AI 教练默认关闭，可在插件市场启用。详见[系统架构](ARCHITECTURE.md)、[插件开发指南](plugins/README.md)、[计算器 MCP](mcp/README.md) 和[验收与回滚](RELEASE.md)。开发环境、构建和恢复步骤见 [TAURI.md](TAURI.md)。该项目使用了 AI 开发。
 
 ## 致谢与授权
 
@@ -25,6 +25,6 @@ Atlas Coach 自有代码采用 [GPL-3.0-only](LICENSE)。第三方依赖与资�
 
 ## 支持开发
 
-Atlas Coach 可以免费使用。欢迎提交可复现的问题、改进文档·PR，或分享你比赛后整理补题的习惯。
+Atlas Coach 可以免费使用。欢迎提交可复现的问题、改进文档或 PR。
 
-欢迎[在爱发电支持开发 ❤️](https://afdian.com/a/PeppaPig) 喵！作者吃不起 KFC 了呜呜呜。
+欢迎[在爱发电支持开发 ❤️](https://afdian.com/a/PeppaPig) 喵！你们的赞助会被拿来加速项目的开发。
