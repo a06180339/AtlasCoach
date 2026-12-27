@@ -2,7 +2,7 @@
 
 面向 OI 和 ICPC 的 Windows 桌面训练工具。用题目、计划和实际提交串起选题、练习、复盘与补题。
 
-[下载 Windows x64 预览版](https://github.com/a06180339/AtlasCoach/releases/tag/v0.2.0) · [首次启动与升级](PORTABLE.md)
+[下载 Windows x64 正式版](https://github.com/a06180339/AtlasCoach/releases/tag/v1.0.0) · [首次启动与升级](PORTABLE.md)
 
 ## 从这里开始
 

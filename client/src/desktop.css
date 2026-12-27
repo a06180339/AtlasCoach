@@ -830,3 +830,32 @@ body {
 .shell .line.on {
   background: var(--soft);
 }
+.studioPermission {
+  width: min(415px, 92vw);
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 16px 70px #0004;
+}
+.studioPermission::backdrop {
+  background: #080f1c99;
+}
+.studioPermission h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.studioPermission p {
+  color: var(--dim);
+  line-height: 1.75;
+}
+.studioPermission [role='alert'] {
+  color: var(--warn);
+}
+.studioPermission footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}

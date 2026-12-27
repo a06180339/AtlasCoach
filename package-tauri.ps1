@@ -9,7 +9,7 @@ if((Test-Path $root) -and !(Test-Path (Join-Path $root '.atlas-tauri'))){throw '
 if((Get-Process -Name AtlasCoachTauri -ErrorAction SilentlyContinue|Where-Object Path -eq (Join-Path $root 'AtlasCoachTauri.exe'))){throw 'Close the running Atlas Coach Tauri instance before updating.'}
 $runtime=Join-Path $root 'runtime'
 New-Item $runtime -ItemType Directory -Force | Out-Null
-Set-Content (Join-Path $root '.atlas-tauri') 'Atlas Coach Tauri 0.2.0'
+Set-Content (Join-Path $root '.atlas-tauri') 'Atlas Coach Tauri 1.0.0'
 Copy-Item plugins.py,standalone.py,luogu.json,host.py,ipc.py,sync.py,records.py,insights.py,coach.py $runtime -Force
 if(Test-Path paths.json){Copy-Item paths.json $runtime -Force}
 elseif(!(Test-Path "$runtime/paths.json")){ '{"python":"python.exe"}'|Set-Content "$runtime/paths.json" -Encoding ascii }

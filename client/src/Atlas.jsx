@@ -283,6 +283,12 @@ function App() {
       })
   const workspace = usePlugins(api, go, A, fail)
   const coachOn = workspace.available('coach')
+  const [pendingMode, requestCoach] = state(null)
+  effect(() => requestCoach(null), [path])
+  function startStudioAction(mode) {
+    if (coachOn) take(mode)
+    else requestCoach(mode)
+  }
   const [query, search] = state('')
   const matches = workspace.plugins.filter(
     (p) =>
@@ -468,16 +474,16 @@ function App() {
             <PanelLeft />
           </button>
           <b>{page ? t(page[2], page[3]) : t('搜索', 'Search')}</b>
-          {coachOn && path === 'authoring' && (
+          {path === 'authoring' && (
             <div className="actions">
-              <button onClick={() => take('review')}>
+              <button onClick={() => startStudioAction('review')}>
                 <Sparkles />
                 {t('审阅题解', 'Review editorial')}
               </button>
-              <button onClick={() => take('difficulty')}>
+              <button onClick={() => startStudioAction('difficulty')}>
                 {t('估难度', 'Estimate')}
               </button>
-              <button onClick={() => take('draft')}>
+              <button onClick={() => startStudioAction('draft')}>
                 {t('起草题解', 'Draft editorial')}
               </button>
             </div>
@@ -650,6 +656,17 @@ function App() {
         }
       />
       {timer && <ClockWidget key={timer.x.id} {...{ timer, T, update }} />}
+      {pendingMode && path === 'authoring' && (
+        <StudioPermission
+          plugin={workspace.plugins.find((p) => p.id === 'coach' && p.official)}
+          action={workspace.action}
+          cancel={() => requestCoach(null)}
+          proceed={() => {
+            requestCoach(null)
+            take(pendingMode)
+          }}
+        />
+      )}
       {coachOn && ai && (
         <React.Suspense fallback={null}>
           <Boundary>
@@ -658,6 +675,78 @@ function App() {
         </React.Suspense>
       )}
     </div>
+  )
+}
+function StudioPermission({ plugin, action, cancel, proceed }) {
+  const ref = useRef()
+  const [busy, setBusy] = state(false)
+  const [error, setError] = state('')
+  const valid =
+    plugin?.permissions?.length === 1 && plugin.permissions[0] === 'ai:send'
+  effect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  async function enable() {
+    setBusy(true)
+    setError('')
+    try {
+      if (!plugin.installed) await action('install', 'coach')
+      const { plugins } = await action('enable', 'coach')
+      if (!plugins.some((p) => p.id === 'coach' && p.installed && p.enabled))
+        throw new Error(t('启用失败，请重试。', 'Could not enable AI Coach.'))
+      if (ref.current?.open) proceed()
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <dialog
+      ref={ref}
+      className="studioPermission"
+      aria-labelledby="studioTitle"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!busy) cancel()
+      }}
+    >
+      <h2 id="studioTitle">{t('启用 AI 教练？', 'Enable AI Coach?')}</h2>
+      <p>
+        {t(
+          '出题台会保留当前草稿，启用后继续刚才的操作。',
+          'Your draft stays open. Enable the plugin to resume this action.',
+        )}
+      </p>
+      <p>
+        {t(
+          '授权向你选择的 AI 服务发送内容。每次发送前都需要你预览并确认。',
+          'Allow sending content to your chosen AI provider. You preview and confirm each request.',
+        )}
+      </p>
+      {!valid && (
+        <p role="alert">
+          {t(
+            '无法确认教练权限，请检查插件市场。',
+            'Check AI Coach permissions in Plugins.',
+          )}
+        </p>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <footer>
+        <button disabled={busy} onClick={cancel}>
+          {t('取消', 'Cancel')}
+        </button>
+        <button className="primary" disabled={!valid || busy} onClick={enable}>
+          {busy
+            ? t('正在启用…', 'Enabling…')
+            : plugin?.installed
+              ? t('启用并继续', 'Enable and continue')
+              : t('安装并启用', 'Install and enable')}
+        </button>
+      </footer>
+    </dialog>
   )
 }
 function TreeLoader({ initial }) {

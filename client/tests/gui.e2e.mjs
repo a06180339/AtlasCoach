@@ -472,6 +472,34 @@ try {
   )
   await button('关闭 科学计算器')
   await waitText('.toolCommunity pre', community.content)
+  await evaluate("location.hash='/authoring'")
+  await waitText('header .actions', '估难度')
+  await evaluate(`window.studioFrame = document.querySelector('iframe');
+true`)
+  for (const label of ['审阅题解', '起草题解']) {
+    await click('header .actions button', label)
+    await dialogButton('取消')
+    assert.equal(
+      await evaluate('!!document.querySelector("dialog[open]")'),
+      false,
+    )
+  }
+  await click('header .actions button', '估难度')
+  await dialogButton('启用并继续')
+  await until('permission accepted', () =>
+    evaluate('!document.querySelector("dialog[open]")'),
+  )
+  assert.equal(actions.at(-1).id, 'coach')
+  assert.equal(actions.at(-1).verb, 'enable')
+  assert.equal(
+    await evaluate('window.studioFrame===document.querySelector("iframe")'),
+    true,
+  )
+  await click('header .actions button', '估难度')
+  assert.equal(
+    await evaluate('!!document.querySelector("dialog[open]")'),
+    false,
+  )
   assert.deepEqual(errors, [])
   console.log(
     'PASS Marketplace permission preview and installation, theme and language switches, two workspace tabs, MCP revocation and matching calculator result.',
