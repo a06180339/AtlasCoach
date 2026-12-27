@@ -564,6 +564,26 @@ true`)
   await waitText('#libTest .lx-chip','动态规划')
   await evaluate("document.querySelector('#libTest').remove()")
 
+  const libraryJs = await readFile(join(project,'static/library.js'),'utf8')
+  const result = await evaluate(`(()=>{
+    const form=document.createElement('form')
+    form.innerHTML='<p id="library-error" hidden></p><textarea name="note" maxlength="50000"></textarea>'
+    document.body.append(form)
+    ${libraryJs}
+    const note=form.elements.note
+    const clipboardData=new DataTransfer()
+    clipboardData.setData('text/plain','a'.repeat(50000)+'Z')
+    note.dispatchEvent(new ClipboardEvent('paste',{cancelable:true,clipboardData}))
+    const preserved=note.value.length===50001 && note.value.endsWith('Z')
+    const blocked=!form.checkValidity() && !form.querySelector('p').hidden
+    note.value=note.value.slice(0,50000)
+    note.dispatchEvent(new Event('input'))
+    const corrected=form.checkValidity() && form.querySelector('p').hidden
+    form.remove()
+    return {preserved,blocked,corrected}
+  })()`)
+  assert.deepEqual(result,{preserved:true,blocked:true,corrected:true})
+
   assert.deepEqual(errors, [])
   console.log(
     'PASS Marketplace permission preview and installation, theme and language switches, two workspace tabs, MCP revocation and matching calculator result.',

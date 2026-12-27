@@ -172,6 +172,37 @@ def recommend(rows, tags, thinking, *, known, candidate_filter, limit, **kwargs)
     ][:limit]
 
 
+TITLE_LIMIT = 150
+NOTE_LIMIT = 50_000
+
+
+def form_length(text):
+    # HTML maxlength counts UTF-16 code units, with textarea line breaks as LF.
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    return len(normalized.encode("utf-16-le")) // 2
+
+
+def library_page(view, nodes, problems, current, *, error="", topic_name="", topic_node=""):
+    q = request.args.get("q", "").lower()
+    return render_template_string(
+        PAGE,
+        view=view,
+        nodes=nodes,
+        problems=[
+            x
+            for x in problems
+            if q in (x["number"] + " " + x["name"] + " " + x["note"]).lower()
+        ],
+        current=current,
+        title_limit=TITLE_LIMIT,
+        note_limit=NOTE_LIMIT,
+        error=error,
+        topic_name=topic_name,
+        topic_node=topic_node,
+        node=request.args.get("node", "root"),
+    )
+
+
 @app.route("/learn/<path:view>", methods=["GET", "POST"])
 def library(view):
     selected = view.split("/")[-1]
@@ -179,14 +210,36 @@ def library(view):
         data = load_data()
         nodes = data["nodes"]
         problems = data["problems"]
+        current = next((p for p in problems if p["id"] == selected), {})
         if request.method == "POST":
             f = request.form
-            name = f.get("name", "").strip()[:150]
+            raw_name = f.get("name", "")
+            name = raw_name.strip()
+            note = f.get("note", "")
+            topic = f.get("type") == "topic"
+            errors = []
+            if form_length(raw_name) > TITLE_LIMIT:
+                errors.append(f"名称最多 {TITLE_LIMIT} 字符 / Title limit: {TITLE_LIMIT}.")
+            if not topic and form_length(note) > NOTE_LIMIT:
+                errors.append(f"笔记最多 {NOTE_LIMIT} 字符 / Note limit: {NOTE_LIMIT}.")
+            if errors:
+                draft = current if topic else dict(
+                    id=current.get("id"), name=raw_name, note=note,
+                    number=f.get("number", ""), url=f.get("url", ""),
+                    node_id=f.get("node", "root"), passed=bool(f.get("passed")),
+                    source=f.get("source", ""),
+                )
+                return library_page(
+                    "knowledge" if topic else view, nodes, problems, draft,
+                    error="未保存 / Not saved. " + " ".join(errors),
+                    topic_name=raw_name if topic else "",
+                    topic_node=f.get("node", "") if topic else "",
+                ), 422
             uid = uuid.uuid4().hex
             node = f.get("node", "root")
             if not name or not any(n["id"] == node for n in nodes):
                 abort(400)
-            if f.get("type") == "topic":
+            if topic:
                 nodes.append(dict(id=uid, name=name, parent=node))
             else:
                 source = f.get("source")
@@ -215,33 +268,24 @@ def library(view):
                     source=source,
                     url=url,
                     passed=bool(f.get("passed")),
-                    note=f.get("note", "")[:50000],
+                    note=note,
                 )
             atomic_text(DATA_FILE, json.dumps(data, ensure_ascii=False))
             refresh(data)
             return redirect("/learn/personal")
-    q = request.args.get("q", "").lower()
-    return render_template_string(
-        PAGE,
-        view=view,
-        nodes=nodes,
-        problems=[
-            x
-            for x in problems
-            if q in (x["number"] + " " + x["name"] + " " + x["note"]).lower()
-        ],
-        current=next((p for p in problems if p["id"] == selected), {}),
-        node=request.args.get("node", "root"),
-    )
+    return library_page(view, nodes, problems, current)
 
 
 PAGE = """<!doctype html><html data-theme="dark"><head><meta charset="utf-8">
-<style>body{background:var(--page,#f4f7fb);color:var(--ink,#172134);font:15px/1.6 system-ui}form,section{padding:18px;border:1px solid var(--line,#8896ae);border-radius:14px;margin-bottom:12px}input,select,textarea,button{padding:10px;border-radius:8px;color:inherit;background:var(--surface,white);border:1px solid var(--line,#8896ae);margin:4px;max-width:95%}textarea{display:block;width:94%;min-height:110px}a{color:var(--accent,#345aac)}button{cursor:pointer}</style></head>
+<style>body{background:var(--page,#f4f7fb);color:var(--ink,#172134);font:15px/1.6 system-ui}form,section{padding:18px;border:1px solid var(--line,#8896ae);border-radius:14px;margin-bottom:12px}input,select,textarea,button{padding:10px;border-radius:8px;color:inherit;background:var(--surface,white);border:1px solid var(--line,#8896ae);margin:4px;max-width:95%}textarea{display:block;width:94%;min-height:110px}a{color:var(--accent,#345aac)}button{cursor:pointer}[role=alert]{padding:10px;border:1px solid currentColor;border-radius:8px}</style>
+<script defer src="/static/library.js"></script></head>
 <body data-section="personal"><main id="content"><a href="/learn/files">笔记与文件 / Notes</a>
 <h2>本地题库 · Local library</h2>
-{% if view=='knowledge' %}<form method="post"><input type="hidden" name="type" value="topic"><input required name="name" placeholder="知识点 / Topic"><select name="node">{% for n in nodes %}<option value="{{n.id}}" {% if node==n.id %}selected{% endif %}>{{n.name}}</option>{% endfor %}</select><button>添加 / Add</button></form>{% endif %}
-{% if current %}<a href="/learn/files/problem-{{current.id}}">编辑题解 / Editorial</a>{% endif %}<form method="post"><input name="name" required placeholder="题名 / Title" value="{{current.name}}"><select name="source">{% for s in ['Luogu','Codeforces','AtCoder','Local'] %}<option {% if current.source==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select><input name="number" required placeholder="题号 / ID" value="{{current.number}}"><input name="url" type="url" placeholder="URL" value="{{current.url}}">
+<p role="alert" id="library-error" {% if not error %}hidden{% endif %}>{{error}}</p>
+{% if view=='knowledge' %}<form method="post"><input type="hidden" name="type" value="topic"><input required name="name" maxlength="{{title_limit}}" value="{{topic_name}}" placeholder="知识点 / Topic"><select name="node">{% for n in nodes %}<option value="{{n.id}}" {% if (topic_node or node)==n.id %}selected{% endif %}>{{n.name}}</option>{% endfor %}</select><button>添加 / Add</button></form>{% endif %}
+{% if current.id %}<a href="/learn/files/problem-{{current.id}}">编辑题解 / Editorial</a>{% endif %}<form method="post"><input name="name" required maxlength="{{title_limit}}" placeholder="题名 / Title" value="{{current.name}}"><select name="source">{% for s in ['Luogu','Codeforces','AtCoder','Local'] %}<option {% if current.source==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select><input name="number" required placeholder="题号 / ID" value="{{current.number}}"><input name="url" type="url" placeholder="URL" value="{{current.url}}">
 <select name="node">{% for n in nodes %}<option value="{{n.id}}" {% if current.get('node_id',node)==n.id %}selected{% endif %}>{{n.name}}</option>{% endfor %}</select>
-<label><input name="passed" type="checkbox" {% if current.passed %}checked{% endif %}>已通过 / Solved</label><textarea name="note" placeholder="笔记 / Notes">{{current.note}}</textarea><button>保存 / Save</button></form>
+<label><input name="passed" type="checkbox" {% if current.passed %}checked{% endif %}>已通过 / Solved</label><textarea name="note" maxlength="{{note_limit}}" placeholder="笔记 / Notes">
+{{current.note}}</textarea><button>保存 / Save</button></form>
 {% for p in problems %}<section>{{p.source}} · {{p.number}} <a href="/learn/problem/atlas/{{p.id}}">{{p.name}}</a> {% if p.passed %}✓{% endif %} · <a href="/learn/files/problem-{{p.id}}">题解 / Editorial</a></section>{% endfor %}
 </main></body></html>"""

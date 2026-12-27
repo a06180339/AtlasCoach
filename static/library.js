@@ -1,3 +1,38 @@
+// Native maxlength can silently discard the end of a paste. Keep the whole
+// draft visible and block saving until it fits, including on an HTTP 422 retry.
+const libraryError = document.getElementById('library-error')
+if (libraryError) {
+  for (const form of document.querySelectorAll('form')) {
+    const fields = [...form.querySelectorAll('[maxlength]')]
+    function validate() {
+      const en = document.documentElement.lang === 'en'
+      for (const field of fields) {
+        const extra = field.value.length - field.maxLength
+        const label = field.name === 'note' ? (en ? 'Note' : '笔记') : (en ? 'Title' : '名称')
+        field.setCustomValidity(extra <= 0 ? '' : en
+          ? label + ' exceeds the limit of ' + field.maxLength + '. Shorten it before saving.'
+          : label + '超过 ' + field.maxLength + ' 字符，请缩短后再保存。')
+      }
+      const invalid = fields.find(field => field.validity.customError)
+      libraryError.hidden = !invalid
+      libraryError.textContent = invalid ? invalid.validationMessage : ''
+    }
+    for (const field of fields) {
+      field.addEventListener('input', validate)
+      field.addEventListener('paste', event => {
+        if (!event.clipboardData) return
+        const text = event.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n')
+        const remaining = field.value.length - (field.selectionEnd - field.selectionStart)
+        if (remaining + text.length <= field.maxLength) return
+        event.preventDefault()
+        field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end')
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+    }
+    if (fields.some(field => field.value.length > field.maxLength)) validate()
+  }
+}
+
 for (const pick of document.querySelectorAll('[data-pick]')) {
   pick.onclick = () =>
     location.assign(pick.parentElement.querySelector('select').value)

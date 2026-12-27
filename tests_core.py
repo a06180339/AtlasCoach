@@ -124,5 +124,30 @@ for key in ['topic-math','problem-'+pid,'new']:
     post(archived,dict(form(archived),text='external change',action='toggle'))
     assert note.read_text()=='external change'
 get('/learn/files/not-a-document',404)
+page=get('/learn/knowledge').get_data(as_text=True)
+assert page.count('maxlength="150"') == 2 and 'maxlength="50000"' in page
+existing=host.atlas.load_data()['problems'][0]
+edit='/learn/problem/atlas/'+existing['id']
+payload=dict(name='x'*150,source='Local',number='demo',node='math',passed='on',
+             url='https://example.org/demo',note='a'*50000)
+post(edit,payload)
+row=host.atlas.load_data()['problems'][0]
+assert row['name']==payload['name'] and row['note']==payload['note']
+before=host.atlas.DATA_FILE.read_bytes()
+for path in ('/learn/personal',edit):
+    for changes in (dict(name='题'*151),dict(note='y'*50001),
+                    dict(name='😀'*76,note='x'*50000+'</textarea><script>')):
+        result=post(path,dict(payload,**changes),422).get_data(as_text=True)
+        assert 'Not saved' in result and 'https://example.org/demo' in result
+        assert 'value="math" selected' in result and 'checkbox" checked' in result
+        assert changes.get('name',payload['name']) in result
+        assert changes.get('note',payload['note']).replace('<','&lt;').replace('>','&gt;') in result
+        assert before==host.atlas.DATA_FILE.read_bytes()
+topic=post('/learn/knowledge',dict(type='topic',node='math',name='n'*151),422)
+assert b'n'*151 in topic.data and before==host.atlas.DATA_FILE.read_bytes()
+post(edit,dict(payload,name='corrected',note='ok'))
+assert host.atlas.load_data()['problems'][0]['note']=='ok'
+
+
 
 """
