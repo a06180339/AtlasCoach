@@ -1,5 +1,3 @@
-> 点击工具栏 ES 可切换至西班牙语。部分高级主题和旧界面提示仍保留英文或中文。
-
 # Atlas Coach
 
 简体中文 · [English](README.en.md)
