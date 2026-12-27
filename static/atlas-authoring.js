@@ -4,7 +4,7 @@
   const add = document.querySelector('#add-sample');
   function renumber() {
     const rows = [...samples.querySelectorAll('.author-sample')];
-    rows.forEach((row, i) => { row.querySelector('h3').textContent = '样例 #' + (i + 1); });
+    rows.forEach((row, i) => { row.querySelector('h3').textContent = (document.documentElement.lang === 'en' ? 'Sample #' : '样例 #') + (i + 1); });
     add.disabled = rows.length >= 50;
   }
   add.addEventListener('click', () => {
@@ -17,7 +17,7 @@
     const button = event.target.closest('[data-remove-sample]');
     if (!button) return;
     const row = button.closest('.author-sample');
-    if ([...row.querySelectorAll('textarea')].some(input => input.value) && !window.confirm('移除这组样例？')) return;
+    if ([...row.querySelectorAll('textarea')].some(input => input.value) && !window.confirm(document.documentElement.lang === 'en' ? 'Remove this sample?' : '移除这组样例？')) return;
     row.remove();
     renumber();
     samples.dispatchEvent(new Event('input', { bubbles: true }));
@@ -34,7 +34,7 @@
   document.querySelectorAll('.author-form').forEach(form => {
     form.addEventListener('input', () => dirty.add(form));
     form.addEventListener('submit', event => {
-      if ([...dirty].some(other => other !== form) && !window.confirm('另一个编辑区尚未保存，仍要继续吗？')) {
+      if ([...dirty].some(other => other !== form) && !window.confirm(document.documentElement.lang === 'en' ? 'The other editor has unsaved changes. Continue?' : '另一个编辑区尚未保存，仍要继续吗？')) {
         event.preventDefault();
         return;
       }

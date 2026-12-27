@@ -44,21 +44,35 @@ def fence(text):
     return f"{marker}\n{text}\n{marker}"
 
 
-def statement_markdown(draft):
+EN_FIELDS = {
+    "title": "# ",
+    "background": "## Background\n\n",
+    "description": "## Problem statement\n\n",
+    "input": "## Input format\n\n",
+    "output": "## Output format\n\n",
+    "hint": "## Notes and constraints\n\n",
+}
+
+
+def statement_markdown(draft, lang="zh"):
+    fields = EN_FIELDS if lang == "en" else FIELDS
+    sample_label, input_label, output_label = (
+        ("Sample", "Input", "Output") if lang == "en" else ("样例", "输入", "输出")
+    )
     blocks = []
 
     def block(key, content):
         blocks.append(f"{MARKER}{key} -->\n{content}")
 
     for key in ("title", "background", "description", "input", "output"):
-        block(key, FIELDS[key] + draft[key])
+        block(key, fields[key] + draft[key])
     for number, sample in enumerate(draft["samples"], 1):
         block(
             "sample-input",
-            f"## 样例 #{number}\n\n### 输入\n\n" + fence(sample["input"]),
+            f"## {sample_label} #{number}\n\n### {input_label}\n\n" + fence(sample["input"]),
         )
-        block("sample-output", "### 输出\n\n" + fence(sample["output"]))
-    block("hint", FIELDS["hint"] + draft["hint"])
+        block("sample-output", f"### {output_label}\n\n" + fence(sample["output"]))
+    block("hint", fields["hint"] + draft["hint"])
     return "\n\n".join(blocks) + "\n"
 
 
@@ -85,9 +99,10 @@ def parse_statement(text):
         value = text[match.end() : end]
         key = match.group(1)
         if key in FIELDS:
-            if not value.startswith(FIELDS[key]):
+            heading = FIELDS[key] if value.startswith(FIELDS[key]) else EN_FIELDS[key]
+            if not value.startswith(heading):
                 raise ValueError("题面标题不完整。")
-            draft[key] = value[len(FIELDS[key]) :]
+            draft[key] = value[len(heading) :]
         else:
             body = value.split("\n\n", 2 if key == "sample-input" else 1)[-1]
             lines = body.split("\n")
@@ -266,7 +281,7 @@ def register_authoring(app, host):
     def preview():
         verify()
         try:
-            text = BLOCK.sub("", statement_markdown(get_draft(request.form)))
+            text = BLOCK.sub("", statement_markdown(get_draft(request.form), request.form.get("lang")))
             return app.response_class(text, mimetype="text/plain")
         except ValueError as exc:
             return app.response_class(str(exc), status=400, mimetype="text/plain")
@@ -310,7 +325,7 @@ def register_authoring(app, host):
                 path = root() / key
                 path.mkdir()
                 target = document(path, "problem.md")
-            atomic_text(target, statement_markdown(draft))
+            atomic_text(target, statement_markdown(draft, request.form.get("lang")))
         flash("题面已保存。可继续编辑题解。")
         return redirect(url_for("authoring_edit", key=key))
 

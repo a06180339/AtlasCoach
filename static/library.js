@@ -15,11 +15,11 @@ for (const button of document.querySelectorAll('[data-preview]')) {
         })
         text = await r.text()
         if (!r.ok) {
-          alert(r.status === 400 ? text : '无法读取预览，请重新打开题目。')
+          alert(document.documentElement.lang === 'en' ? 'Check the title, statement length and samples before previewing.' : r.status === 400 ? text : '无法读取预览，请重新打开题目。')
           return
         }
       } catch {
-        alert('预览失败，请检查本地服务。')
+        alert(document.documentElement.lang === 'en' ? 'Preview failed. Check the local service.' : '预览失败，请检查本地服务。')
         return
       }
     } else text = button.form.elements[button.dataset.preview].value

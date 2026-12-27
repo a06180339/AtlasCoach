@@ -198,3 +198,26 @@
 .branch:focus-visible {
   outline-color: var(--dot);
 }
+
+:lang(en).branches .branch {
+  width: 282px;
+  height: 50px;
+}
+:lang(en).branches .branch span,
+:lang(en).branches .trunk {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.18;
+}
+:lang(en).branches .branch span {
+  text-align: left;
+  font-size: 13px;
+}
+:lang(en).branches .trunk {
+  height: 68px;
+  font-size: 14px;
+  padding: 4px 8px;
+}
+:lang(en).branches .branch small {
+  flex-shrink: 0;
+}

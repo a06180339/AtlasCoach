@@ -260,6 +260,12 @@ try {
       if (command === 'resident_mode')
         return [200, 'application/json', '{"result":null}']
       assert.equal(command, 'query')
+      if (route === 'insights/graph') {
+        return [200, 'application/json', JSON.stringify({result:{
+          nodes:[{id:'root',name:'核心算法知识图谱'},{id:'dp',name:'动态规划'},{id:'custom',name:'My topic'}],
+          edges:['dp','custom'].map(target=>({source:'root',target,kind:'taxonomy'})),
+        }})]
+      }
       if (route === 'plugins') {
         if (payload) actions.push(payload)
         return [
@@ -395,6 +401,33 @@ try {
   await click('header button', 'EN')
   await waitText('main h1', 'Plugin marketplace')
   assert.equal(await evaluate('document.documentElement.lang'), 'en')
+  await evaluate("location.hash='/knowledge'")
+  await waitText('.trunk','Core Algorithms')
+  await waitText('.branches','My topic')
+  await type('.nodeSearch input','DYNAMIC')
+  await waitText('.nodeSearch','Dynamic Programming')
+  await click('.nodeSearch button',null)
+  await waitText('.trail','Dynamic Programming')
+  await waitText('.treeInfo h2','Dynamic Programming')
+  const studioScript = await readFile(join(client,'src-tauri/src/studio-language.js'),'utf8')
+  await evaluate(`{
+    const fixture=document.createElement('div')
+    fixture.className='authoring'
+    fixture.innerHTML='<h1>出题台</h1><form id="statement-editor"><input name="title" value="题面"><label>题目描述 <textarea>样例</textarea></label><div id="author-samples"></div></form>'
+    document.body.append(fixture)
+    ${studioScript}
+    window.testLanguage=lang=>dispatchEvent(new MessageEvent('message',{source:parent,origin:'http://tauri.localhost',data:{lang}}))
+    window.testLanguage('en')
+    fixture.querySelector('#author-samples').innerHTML='<h3>样例 #2</h3>'
+    true
+  }`)
+  await waitText('.authoring h1','Problem Studio')
+  await waitText('.authoring h3','Sample #2')
+  assert.equal(await evaluate("document.querySelector('.authoring textarea').value"),'样例')
+  await evaluate("window.testLanguage('zh')")
+  await waitText('.authoring h1','出题台')
+  await evaluate("document.querySelector('.authoring').remove();document.documentElement.lang='en';location.hash='/market'")
+  await waitText('main h1','Plugin marketplace')
   await click('header button:has(.lucide-sun)', null)
   await until('light theme', () =>
     evaluate('document.querySelector(".shell").classList.contains("light")'),

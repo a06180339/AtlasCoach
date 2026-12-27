@@ -1,3 +1,4 @@
+import { topic, matchesTopic } from './topics'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Plus,
@@ -67,15 +68,11 @@ export default function Tree({ data, go, t, initial }) {
     }
   }, [id, focus])
   const results = q.trim()
-    ? [...nodes.values()]
-        .filter((x) =>
-          [x.name, ...(x.aliases || [])].some((a) =>
-            a.toLowerCase().includes(q.trim().toLowerCase()),
-          ),
-        )
-        .slice(0, 40)
+    ? [...nodes.values()].filter((x) => matchesTopic(x, q)).slice(0, 40)
     : []
-  const step = 49,
+  const english = t(false, true),
+    width = english ? 594 : 540,
+    step = english ? 58 : 49,
     height = Math.max(300, list.length * step + 48),
     cy = height / 2
   const resize = (n) =>
@@ -135,8 +132,10 @@ export default function Tree({ data, go, t, initial }) {
                   {results.length ? (
                     results.map((n) => (
                       <button key={n.id} onClick={() => jump(n.id)}>
-                        {n.name}
-                        <small>{nodes.get(parent.get(n.id))?.name}</small>
+                        {topic(n.name, t)}
+                        <small>
+                          {topic(nodes.get(parent.get(n.id))?.name, t)}
+                        </small>
                       </button>
                     ))
                   ) : (
@@ -159,7 +158,7 @@ export default function Tree({ data, go, t, initial }) {
           <div className="trail">
             {trail.map((n) => (
               <button key={n} onClick={() => jump(n)}>
-                {nodes.get(n).name}
+                {topic(nodes.get(n).name, t)}
                 <ChevronRight />
               </button>
             ))}
@@ -188,16 +187,16 @@ export default function Tree({ data, go, t, initial }) {
           >
             <div
               style={{
-                width: 540 * scale,
+                width: width * scale,
                 height: height * scale,
                 margin: 'auto',
               }}
             >
               <div
                 className="branches"
-                style={{ height, transform: 'scale(' + scale + ')' }}
+                style={{ height, width, transform: 'scale(' + scale + ')' }}
               >
-                <svg width="540" height={height}>
+                <svg width={width} height={height}>
                   {list.map((n, i) => (
                     <path
                       key={n}
@@ -220,20 +219,24 @@ export default function Tree({ data, go, t, initial }) {
                 </svg>
                 <button
                   className="trunk"
-                  style={{ top: cy - 24 }}
+                  title={topic(focus.name, t)}
+                  style={{ top: cy - (english ? 34 : 24) }}
                   onClick={() => up && jump(up)}
                 >
-                  {focus.name}
+                  {topic(focus.name, t)}
                 </button>
                 {list.map((n, i) => (
                   <button
                     className="branch"
                     key={n}
-                    title={nodes.get(n)?.name}
-                    style={{ top: 29 + i * step, '--dot': hues[i % 6] }}
+                    title={topic(nodes.get(n)?.name, t)}
+                    style={{
+                      top: (english ? 23 : 29) + i * step,
+                      '--dot': hues[i % 6],
+                    }}
                     onClick={() => jump(n)}
                   >
-                    <span>{nodes.get(n)?.name}</span>
+                    <span>{topic(nodes.get(n)?.name, t)}</span>
                     <small>{collect(n).size}</small>
                     {children.has(n) && <ChevronRight />}
                   </button>
@@ -252,7 +255,7 @@ export default function Tree({ data, go, t, initial }) {
           </div>
         </div>
         <div className="treeInfo">
-          <h2>{focus.name}</h2>
+          <h2>{topic(focus.name, t)}</h2>
           <p>
             {list.length} {t('个直接分支', 'branches')} · {related.length}{' '}
             {t('道关联题（含子树）', 'problems incl. descendants')}

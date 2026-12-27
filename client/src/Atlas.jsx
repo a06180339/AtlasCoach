@@ -1,3 +1,4 @@
+import { topic, matchesTopic, bankTag } from './topics'
 const DocumentPreview = React.lazy(() => import('./DocumentPreview'))
 const Tools = React.lazy(() => import('./Tools'))
 import { usePlugins } from './usePlugins'
@@ -254,7 +255,7 @@ function App() {
   }, [light, en])
   function skin() {
     frame.current?.contentWindow?.postMessage(
-      { theme: light ? 'light' : 'dark' },
+      { theme: light ? 'light' : 'dark', lang: en ? 'en' : 'zh' },
       'http://atlas.localhost',
     )
   }
@@ -285,7 +286,7 @@ function App() {
     }
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
-  }, [path, light, framePage])
+  }, [path, light, framePage, en])
   const syncNow = (x) =>
     api('sync/refresh', x)
       .then((v) => {
@@ -324,7 +325,7 @@ function App() {
     ['personal', BookOpen, '我的题目', 'My problems'],
     ['knowledge', Network, '知识树', 'Knowledge tree'],
     ['files', Folder, '笔记与文件', 'Notes & files'],
-    ['authoring', PenLine, '出题台', 'Problem studio'],
+    ['authoring', PenLine, '出题台', 'Problem Studio'],
     ['tools', Wrench, '工具工作区', 'Tools'],
     ['market', Package, '插件市场', 'Plugins'],
     ['reports', ChartNoAxesCombined, 'OJ 做题周报', 'OJ activity report'],
@@ -1005,7 +1006,7 @@ function Weak({ rows }) {
         onClick={() => go('bank', { source: x.source, tag: x.tag })}
       >
         <span>
-          {x.tag}
+          {topic(x.tag, t)}
           <small>
             {x.source} · {x.unresolved + t(' 题待解决', ' open')}
           </small>
@@ -1025,11 +1026,7 @@ function Graph() {
     [q, Q] = state('')
   const nodes = g?.nodes || [],
     list = nodes.filter(
-      (n) =>
-        (!group || n.group === group) &&
-        [n.name, ...(n.aliases || [])].some((label) =>
-          String(label).toLowerCase().includes(q.trim().toLowerCase()),
-        ),
+      (n) => (!group || n.group === group) && matchesTopic(n, q),
     ),
     current = nodes.find((n) => n.id === key) || list[0],
     edges =
@@ -1049,7 +1046,7 @@ function Graph() {
           <option value="">{t('全部主题', 'All groups')}</option>
           {g?.groups?.map((n) => (
             <option key={n.id} value={n.id}>
-              {n.name}
+              {topic(n.name, t)}
             </option>
           ))}
         </select>
@@ -1070,13 +1067,13 @@ function Graph() {
               key={n.id}
               onClick={() => K(n.id)}
             >
-              {n.name}
+              {topic(n.name, t)}
             </button>
           ))}
         </section>
         {current && (
           <section>
-            <h2>{current.name}</h2>
+            <h2>{topic(current.name, t)}</h2>
             <button onClick={() => go('knowledge', { node: current.id })}>
               {t('知识树画布', 'Open canvas')}
               <Network />
@@ -1098,7 +1095,7 @@ function Graph() {
                     }[e.kind],
                     e.kind,
                   )}{' '}
-                  {from ? '→' : '←'} {n.name}
+                  {from ? '→' : '←'} {topic(n.name, t)}
                 </button>
               )
             })}
@@ -1151,7 +1148,12 @@ function Bank({ planner, estimate }) {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            set({ ...filter, ...Object.fromEntries(new FormData(e.target)) })
+            const input = Object.fromEntries(new FormData(e.target))
+            set({
+              ...filter,
+              ...input,
+              tag: en ? bankTag(input.tag, filter.tag) : input.tag,
+            })
           }}
           className="row"
         >
@@ -1163,7 +1165,8 @@ function Bank({ planner, estimate }) {
           {
             <input
               name="tag"
-              defaultValue={filter.tag}
+              key={String(en) + filter.tag}
+              defaultValue={topic(filter.tag, t)}
               placeholder={t('知识点', 'Topic')}
             />
           }
@@ -1200,7 +1203,11 @@ function Bank({ planner, estimate }) {
                   <a target="_blank" href={safe(x.url)}>
                     {x.number}　{x.title}
                   </a>
-                  {show && <small>{x.tags?.join(' · ')}</small>}
+                  {show && (
+                    <small>
+                      {x.tags?.map((tag) => topic(tag, t)).join(' · ')}
+                    </small>
+                  )}
                 </td>
                 <td>{difficulty(x)}</td>
                 <td>{x.solved && <Check />}</td>
@@ -1796,7 +1803,7 @@ function Preferences({ planner, pref, local, sync, syncNow, profile, open }) {
         <p>
           {t(
             'Atlas 原有编辑器和内容沿用原语言。',
-            'Legacy Atlas editors and content retain their original language.',
+            'Custom labels and existing content keep their original language. Some legacy editors use Chinese.',
           )}
         </p>
       </section>

@@ -1,3 +1,4 @@
+import { topic } from './topics'
 import React, { useState } from 'react'
 import { ArrowRight, Download, Plus } from 'lucide-react'
 import luoguBands from '../../luogu.json'
@@ -164,7 +165,7 @@ export function Weaknesses({ rows, t, go }) {
         <details className="practiceTopic" key={row.source + '/' + row.tag}>
           <summary>
             <span>
-              <strong>{row.tag}</strong>
+              <strong>{topic(row.tag, t)}</strong>
               <small>
                 {row.source === 'Luogu' ? t('洛谷', 'Luogu') : row.source} ·{' '}
                 {row.solved} / {row.attempted} {t('已通过', 'solved')}

@@ -1,3 +1,4 @@
+import { topic } from './topics'
 import React from 'react'
 import './metrics.css'
 
@@ -99,7 +100,7 @@ export function Metrics({ data, selected, source, t, analysis, go }) {
               className="meter group"
               onClick={() => go('topics', { group: g.id })}
             >
-              <span>{g.name}</span>
+              <span>{topic(g.name, t)}</span>
               <progress max={groups[0].solved || 1} value={g.solved || 0} />
               <b>{g.solved ?? '—'}</b>
             </button>

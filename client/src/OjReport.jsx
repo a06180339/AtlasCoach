@@ -1,3 +1,4 @@
+import { topic } from './topics'
 import { Metrics } from './Metrics'
 import { ActivityCalendar, RatingHistory } from './ActivityCharts'
 import { UpsolveQueue, Weaknesses, WeeklyComparison } from './PracticeInsights'
@@ -209,7 +210,7 @@ export function OjReport({ data, t, go, analysis, sync, syncNow }) {
                   <tr key={x.id}>
                     <td>
                       <button onClick={() => go('topics', { group: x.id })}>
-                        {x.name}
+                        {topic(x.name, t)}
                       </button>
                     </td>
                     <td>{number(values?.solved)}</td>
