@@ -76,3 +76,9 @@ Atlas Coach uses React, Tauri, Rust, and Python. AI tools assisted development. 
 Atlas Coach code is licensed under [GPL-3.0-only](LICENSE). See [third-party notices](THIRD_PARTY.md) for dependency licenses.
 
 Feedback, reproducible bug reports, and pull requests are welcome. You can also [support development on Afdian](https://afdian.com/a/PeppaPig).
+
+### Tools
+
+- **VisualMania** steps through C++ and Python locally and visualizes variables, recursion and data structures. [Source and build](visualmania/README.md)
+- **Graph editor** supports edge lists, draggable nodes, editable weights, automatic layouts and traversal playback.
+- **Calculator** plots functions offline and can open Quick Math Calc online on request.

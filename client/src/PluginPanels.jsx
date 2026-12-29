@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense } from 'react'
 import {
   Calculator,
+  CodeXml,
   Compass,
   ExternalLink,
   FileText,
@@ -21,6 +22,11 @@ const builtins = Object.freeze({
     ),
   },
   geometry: { icon: Compass, color: 'violet', component: GeometryTool },
+  visualmania: {
+    icon: CodeXml,
+    color: 'blue',
+    component: lazy(() => import('./VisualMania')),
+  },
   graph: {
     icon: Network,
     color: 'green',

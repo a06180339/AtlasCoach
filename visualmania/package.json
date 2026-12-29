@@ -1,0 +1,52 @@
+{
+  "name": "visualmania",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Step-by-step C++ & Python competitive programming visualizer running 100% in the browser.",
+  "type": "module",
+  "scripts": {
+    "predev": "node prepare-python.mjs",
+    "dev": "vite",
+    "test": "tsx --test tests/*.test.ts",
+    "test:native": "tsx tests/native.ts && tsx tests/oieNative.ts",
+    "generate:oie": "tsx tests/oieNative.ts --write",
+    "test:python": "node -e \"const {spawnSync}=require('node:child_process');const py=[process.env.PYTHON,'python3','python'].filter(Boolean).find(c=>spawnSync(c,['--version'],{stdio:'ignore'}).status===0);if(!py){console.error('Python 3 executable not found');process.exit(1);}const r=spawnSync(py,['-B','-m','unittest','discover','-s','tests'],{stdio:'inherit'});process.exit(r.status??1);\"",
+    "build:oie": "tsc --noEmit && vite build --mode oie",
+    "build:standard": "node prepare-python.mjs && tsc --noEmit && vite build --mode standard",
+    "build": "npm run build:standard",
+    "build:pages": "node build-pages.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "deploy:standard": "npm run build:standard && npx wrangler deploy",
+    "deploy:oie": "npm run build:oie && npx wrangler deploy -c wrangler.oie.jsonc",
+    "deploy:all": "npm run deploy:standard && npm run deploy:oie"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.7.1",
+    "@codemirror/lang-cpp": "^6.0.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.10.3",
+    "@codemirror/lint": "^6.8.2",
+    "@codemirror/state": "^6.4.1",
+    "@codemirror/view": "^6.35.0",
+    "@lezer/highlight": "^1.2.1",
+    "lz-string": "^1.5.0",
+    "pyodide": "0.27.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.4.6"
+  },
+  "license": "AGPL-3.0-only"
+}

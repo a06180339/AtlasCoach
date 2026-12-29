@@ -8,6 +8,7 @@ import 'katex/dist/katex.min.css'
 import katexStyle from 'katex/dist/katex.min.css?inline'
 import { getFontEmbedCSS, toPng } from 'html-to-image'
 import { calculatorOperations, runCalculation } from './math-api.mjs'
+import CalculatorWorkspace from './FunctionPlot'
 import { download, readToolStorage, saveToolStorage } from './tool-download'
 
 const markdownKey = 'atlas.tools.markdown'
@@ -291,6 +292,14 @@ function ExactCalculator({ t }) {
 }
 
 export function CalculatorTool({ t }) {
+  return (
+    <CalculatorWorkspace t={t}>
+      <ScientificCalculator t={t} />
+    </CalculatorWorkspace>
+  )
+}
+
+function ScientificCalculator({ t }) {
   const [expression, setExpression] = useState('')
   const [result, setResult] = useState('')
   const [error, setError] = useState('')

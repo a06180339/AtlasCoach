@@ -1,0 +1,24 @@
+{
+  "id": "visualmania",
+  "name": {
+    "zh": "VisualMania · 代码可视化",
+    "en": "VisualMania · Code visualizer"
+  },
+  "description": {
+    "zh": "逐行运行 C++ 和 Python，回看变量、递归与数据结构，比较两份程序。",
+    "en": "Step through C++ and Python, inspect data structures and compare two programs."
+  },
+  "category": "algorithms",
+  "version": "1.0.0",
+  "author": "Atlas Coach",
+  "permissions": [
+    "files:export"
+  ],
+  "dependencies": {},
+  "entry": "builtin:visualmania",
+  "apiVersion": 1,
+  "tools": [
+    "visualmania"
+  ],
+  "changelog": "VisualMania by undht · AGPL-3.0 · Atlas Coach local edition"
+}

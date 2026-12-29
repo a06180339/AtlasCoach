@@ -7,6 +7,7 @@ if(!(Test-Path $exe)){throw "Missing $exe"}
 $root=if($Install){Join-Path $PSScriptRoot "app"}else{Join-Path $PSScriptRoot "stage"}
 if((Test-Path $root) -and !(Test-Path (Join-Path $root '.atlas-tauri'))){throw 'Target is not an Atlas Coach Tauri installation.'}
 if((Get-Process -Name AtlasCoachTauri -ErrorAction SilentlyContinue|Where-Object Path -eq (Join-Path $root 'AtlasCoachTauri.exe'))){throw 'Close the running Atlas Coach Tauri instance before updating.'}
+if (!(Test-Path 'visualmania/dist/index.html')) { throw 'Run npm run build in client first.' }
 $runtime=Join-Path $root 'runtime'
 New-Item $runtime -ItemType Directory -Force | Out-Null
 Set-Content (Join-Path $root '.atlas-tauri') 'Atlas Coach Tauri 1.1.2'
@@ -20,6 +21,10 @@ if(Test-Path paths.json){Copy-Item paths.json $runtime -Force}
 elseif(!(Test-Path "$runtime/paths.json")){ '{"python":"python.exe"}'|Set-Content "$runtime/paths.json" -Encoding ascii }
 New-Item -ItemType Directory -Force "$runtime/plugins"|Out-Null
 Copy-Item plugins/*.json "$runtime/plugins" -Force
+New-Item -ItemType Directory -Force "$root/visualmania" | Out-Null
+Copy-Item visualmania/dist/* "$root/visualmania" -Recurse -Force
+Copy-Item visualmania/LICENSE "$root/visualmania/LICENSE.txt" -Force
+Copy-Item visualmania/README.md "$root/visualmania/NOTICE.md" -Force
 Copy-Item LICENSE,codex-login.ps1,TAURI.md,client/src-tauri/icons/icon.ico $root -Force
 $destination=Join-Path $root 'AtlasCoachTauri.exe'
 Copy-Item $exe $destination -Force

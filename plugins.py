@@ -17,7 +17,7 @@ ROUTE = "/desktop/api/plugins"
 SCHEMA = 1
 REQUEST_LIMIT = 160 * 1024
 STATE_LIMIT = 512 * 1024
-BUNDLED = ("markdown", "geometry", "graph", "image", "calculator", "coach")
+BUNDLED = ("visualmania", "markdown", "geometry", "graph", "image", "calculator", "coach")
 PACKAGE_PATH = Path(__file__).with_name("plugins")
 FIELDS = {
     "id",
@@ -61,6 +61,7 @@ RESERVED = {
 }
 TEXT_PERMISSIONS = {"text:display"}
 OFFICIAL_PERMISSIONS = {
+    "visualmania": {"files:export"},
     "markdown": {"files:export"},
     "geometry": {"browser:geogebra"},
     "graph": {"files:export"},

@@ -61,3 +61,9 @@ Atlas Coach 自有代码采用 [GPL-3.0-only](LICENSE)。第三方依赖与资�
 Atlas Coach 可以免费使用。欢迎提交可复现的问题、改进文档或 PR。
 
 欢迎[在爱发电支持开发 ❤️](https://afdian.com/a/PeppaPig) 喵！你们的赞助会被拿来加速项目的开发。
+
+### 工具工作区
+
+- **VisualMania** 支持在本地逐步运行 C++ 和 Python，查看变量、递归和数据结构。[来源与构建](visualmania/README.md)
+- **图论编辑器** 支持粘贴边表、拖动节点、编辑边权、自动布局和遍历演示。
+- **计算器** 支持离线函数绘图，也可点击加载 Quick Math Calc 在线工具。

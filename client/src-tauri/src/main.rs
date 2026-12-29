@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 mod bridge;
+mod visualmania;
 mod planner;
 mod resident;
 mod windows;
@@ -193,6 +194,10 @@ fn main() {
             resident::resident_mode,
             resident::remind
         ])
+        .register_uri_scheme_protocol("visualmania", |_, request| {
+            visualmania::asset(request.uri().path()).unwrap_or_else(||
+                Response::builder().status(404).body(Vec::new()).unwrap())
+        })
         .register_asynchronous_uri_scheme_protocol("atlas", move |_, request, responder| {
             let local = bridge.clone();
             tauri::async_runtime::spawn_blocking(move || {

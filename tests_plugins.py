@@ -37,9 +37,10 @@ class PluginTests(unittest.TestCase):
         rows = result.get_json()["plugins"]
         self.assertEqual(
             {row["id"] for row in rows},
-            {"markdown", "geometry", "graph", "image", "calculator", "coach"},
+            {"visualmania", "markdown", "geometry", "graph", "image", "calculator", "coach"},
         )
         self.assertTrue(all(row["official"] and row["installed"] for row in rows))
+        self.assertTrue(enabled(self.state, "visualmania", "files:export"))
         self.assertTrue(enabled(self.state, "calculator", "mcp:calculate"))
         self.assertFalse(enabled(self.state, "coach", "ai:send"))
         self.assertEqual(self.action("enable", "coach").status_code, 200)

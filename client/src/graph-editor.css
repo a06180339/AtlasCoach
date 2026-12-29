@@ -1,0 +1,164 @@
+.graphEditor {
+  container-type: inline-size;
+}
+.graphEditor .toolBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.graphEditor .toolBar label,
+.geWeight label,
+.geSource label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.graphEditor input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--action);
+  margin: 0;
+}
+.graphEditor button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  min-height: 32px;
+}
+.graphEditor button svg {
+  width: 16px;
+  height: 16px;
+}
+.graphEditor button:disabled {
+  opacity: 0.42;
+}
+.geSpacer {
+  flex: 1;
+}
+.geBody {
+  display: grid;
+  grid-template-columns: clamp(170px, 21%, 265px) minmax(0, 1fr);
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+}
+.geSource {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+.geSource > div,
+.geZoom,
+.geWeight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.geSource textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  font:
+    15px/1.6 Consolas,
+    monospace;
+  min-height: 165px;
+  resize: none;
+  flex: 1;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.geSource small,
+.graphEditor > p {
+  color: var(--dim);
+  font-size: 12px;
+}
+.geCanvas {
+  position: relative;
+  min-width: 0;
+  background: radial-gradient(var(--line) 1.1px, transparent 1.1px) 0 0/19px
+    19px var(--bg);
+}
+.geCanvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(345px, 49vh, 710px);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  outline-offset: -3px;
+}
+.geCanvas g {
+  cursor: pointer;
+}
+.geCanvas g:hover > circle {
+  stroke-width: 4;
+}
+.geCanvas g:hover > path:nth-child(2) {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.geZoom,
+.geWeight {
+  position: absolute;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 3px 12px #0001;
+}
+.geZoom {
+  right: 10px;
+  bottom: 10px;
+  gap: 0;
+}
+.geZoom button {
+  border: 0;
+  background: transparent;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.geZoom button:hover {
+  background: var(--raised);
+}
+.geWeight {
+  left: 10px;
+  top: 10px;
+  padding-left: 9px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 20px);
+}
+.geWeight input {
+  width: 90px;
+}
+@container (max-width:680px) {
+  .geBody {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .geSource {
+    border-right: none;
+    border-top: 1px solid var(--line);
+  }
+  .geSource textarea {
+    min-height: 112px;
+  }
+  .geCanvas > svg {
+    min-height: 300px;
+    height: 38vh;
+  }
+  .geSpacer {
+    display: none;
+  }
+}

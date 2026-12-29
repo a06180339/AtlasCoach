@@ -1,0 +1,59 @@
+.quickMath iframe,
+.atlasPlot > svg {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.quickMath iframe {
+  height: clamp(470px, 74vh, 1080px);
+  background: white;
+}
+.light .atlasPlot {
+  --plot-green: #138165;
+  --plot-orange: #c85319;
+}
+.atlasPlot {
+  --plot-green: #5eddbc;
+  --plot-orange: #ffa469;
+}
+.atlasPlot > svg {
+  height: clamp(300px, 54vh, 780px);
+  background: var(--raised);
+  touch-action: none;
+  cursor: crosshair;
+  margin-bottom: 12px;
+  user-select: none;
+}
+.atlasPlot > svg:active {
+  cursor: grabbing;
+}
+.atlasPlot text {
+  font: 11px system-ui;
+  fill: var(--dim);
+}
+.atlasPlot .toolBar label {
+  display: flex;
+  align-items: center;
+  flex: 1 1 270px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.atlasPlot .toolBar input {
+  min-width: 0;
+  flex: 1;
+  font-family: Consolas, monospace;
+}
+.atlasPlot small {
+  display: block;
+  margin-top: 8px;
+  color: var(--dim);
+}
+.atlasPlot small[role='alert'] {
+  color: var(--plot-orange);
+}
+.atlasPlot code {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
